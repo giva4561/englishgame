@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Quest</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&family=Share+Tech+Mono&display=swap');
+
+  /* ══ HACKER MODE ══ */
+  body.hacker-mode {
+    background: #000 !important;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(0,255,70,.03) 0px, rgba(0,255,70,.03) 1px, transparent 1px, transparent 2px) !important;
+    color: #00ff46 !important;
+    font-family: 'Share Tech Mono', monospace !important;
+  }
+  body.hacker-mode::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    animation: scanlines 8s linear infinite;
+  }
+  @keyframes scanlines {
+    0%   { background-position: 0 0; }
+    100% { background-position: 0 100vh; }
+  }
+  body.hacker-mode #app { position: relative; }
+  body.hacker-mode * {
+    font-family: 'Share Tech Mono', monospace !important;
+    color: #00ff46 !important;
+    border-color: rgba(0,255,70,.3) !important;
+    text-shadow: 0 0 6px rgba(0,255,70,.6) !important;
+  }
+  body.hacker-mode .screen { background: transparent !important; }
+  body.hacker-mode .big-card,
+  body.hacker-mode .topic-btn,
+  body.hacker-mode .results-card,
+  body.hacker-mode .match-results-card,
+  body.hacker-mode .soon-card,
+  body.hacker-mode .cu-sentence,
+  body.hacker-mode .match-item,
+  body.hacker-mode .answer-input,
+  body.hacker-mode .search-input,
+  body.hacker-mode .search-dropdown {
+    background: rgba(0,20,5,.85) !important;
+    border: 1px solid rgba(0,255,70,.4) !important;
+    box-shadow: 0 0 8px rgba(0,255,70,.2), inset 0 0 12px rgba(0,255,70,.04) !important;
+  }
+  body.hacker-mode .big-card:hover,
+  body.hacker-mode .topic-btn:hover {
+    box-shadow: 0 0 20px rgba(0,255,70,.5), inset 0 0 20px rgba(0,255,70,.08) !important;
+    border-color: #00ff46 !important;
+  }
+  body.hacker-mode .progress-bar-fill,
+  body.hacker-mode .match-progress-fill,
+  body.hacker-mode .cu-word { background: #00ff46 !important; color: #000 !important; }
+  body.hacker-mode .submit-btn,
+  body.hacker-mode .next-btn,
+  body.hacker-mode .btn-primary,
+  body.hacker-mode .match-next-btn {
+    background: rgba(0,255,70,.15) !important;
+    border: 1px solid #00ff46 !important;
+    box-shadow: 0 0 10px rgba(0,255,70,.4) !important;
+    color: #00ff46 !important;
+  }
+  body.hacker-mode .score-pill,
+  body.hacker-mode .match-score-pill { background: rgba(0,255,70,.1) !important; }
+  body.hacker-mode .score-big,
+  body.hacker-mode .match-score-big { color: #00ff46 !important; text-shadow: 0 0 20px #00ff46 !important; }
+  body.hacker-mode .t-badge { background: rgba(0,255,70,.15) !important; color: #00ff46 !important; }
+  body.hacker-mode h1.game-title { color: #00ff46 !important; text-shadow: 0 0 20px #00ff46, 0 0 40px rgba(0,255,70,.4) !important; }
+  body.hacker-mode .flag { color: #00ff46 !important; }
+  body.hacker-mode .search-result:hover { background: rgba(0,255,70,.12) !important; }
+  body.hacker-mode .sr-tag { background: rgba(0,255,70,.15) !important; color: #00ff46 !important; }
+  body.hacker-mode .feedback-box.correct { background: rgba(0,255,70,.12) !important; border-color: #00ff46 !important; color: #00ff46 !important; }
+  body.hacker-mode .feedback-box.wrong   { background: rgba(255,0,60,.12)  !important; border-color: #ff003c !important; color: #ff4060 !important; text-shadow: 0 0 6px rgba(255,0,60,.6) !important; }
+  body.hacker-mode .match-feedback.ok  { background: rgba(0,255,70,.12) !important; border-color: #00ff46 !important; }
+  body.hacker-mode .match-feedback.err { background: rgba(255,0,60,.12) !important; border-color: #ff003c !important; color: #ff4060 !important; text-shadow: 0 0 6px rgba(255,0,60,.5) !important; }
+  body.hacker-mode .match-item.matched-ok { background: rgba(0,255,70,.2) !important; border-color: #00ff46 !important; box-shadow: 0 0 10px rgba(0,255,70,.5) !important; }
+  body.hacker-mode .answer-input:focus { box-shadow: 0 0 0 3px rgba(0,255,70,.3), 0 0 12px rgba(0,255,70,.4) !important; }
+  body.hacker-mode .answer-input.correct { background: rgba(0,255,70,.15) !important; color: #00ff46 !important; }
+  body.hacker-mode .answer-input.wrong   { background: rgba(255,0,60,.15)  !important; color: #ff4060 !important; }
+  body.hacker-mode .hint-toggle-btn { border-color: rgba(0,255,70,.4) !important; }
+  body.hacker-mode .hint-chip { border-color: rgba(0,255,70,.4) !important; background: rgba(0,255,70,.08) !important; }
+
+  /* hacker badge */
+  #hacker-badge {
+    display: none;
+    position: fixed; top: 12px; right: 12px; z-index: 99999;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px; color: #00ff46;
+    background: rgba(0,20,5,.9); border: 1px solid #00ff46;
+    border-radius: 6px; padding: 4px 10px;
+    text-shadow: 0 0 8px #00ff46;
+    box-shadow: 0 0 12px rgba(0,255,70,.3);
+    animation: blink-badge 1.5s step-start infinite;
+    cursor: pointer;
+  }
+  @keyframes blink-badge { 0%,100%{opacity:1} 50%{opacity:.4} }
+  body.hacker-mode #hacker-badge { display: block; }
+
+  /* cheat sheet panel */
+  #cheat-panel {
+    display: none;
+    position: fixed; inset: 0; z-index: 99998;
+    background: rgba(0,8,2,.96);
+    font-family: 'Share Tech Mono', monospace;
+    color: #00ff46; overflow-y: auto; padding: 1.5rem;
+  }
+  #cheat-panel.open { display: block; }
+  #cheat-panel h2 {
+    font-size: .9rem; margin-bottom: 1rem; letter-spacing: .1em;
+    text-shadow: 0 0 10px #00ff46; border-bottom: 1px solid rgba(0,255,70,.3);
+    padding-bottom: .5rem;
+  }
+  #cheat-panel .close-cheat {
+    position: fixed; top: 12px; right: 12px;
+    background: rgba(0,20,5,.9); border: 1px solid #00ff46;
+    color: #00ff46; font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; cursor: pointer; padding: 4px 12px;
+    border-radius: 6px; text-shadow: 0 0 6px #00ff46;
+  }
+  #cheat-panel .cheat-section {
+    margin-bottom: 1.5rem;
+  }
+  #cheat-panel .cheat-title {
+    font-size: .75rem; color: #00ff46; opacity: .6;
+    letter-spacing: .12em; text-transform: uppercase;
+    margin-bottom: .5rem;
+  }
+  #cheat-panel .cheat-row {
+    display: flex; gap: .75rem; align-items: flex-start;
+    padding: .4rem 0; border-bottom: 1px solid rgba(0,255,70,.08);
+    font-size: .78rem; line-height: 1.5;
+  }
+  #cheat-panel .cheat-q { flex: 1.6; opacity: .75; }
+  #cheat-panel .cheat-a { flex: 1; color: #00ff46; font-weight: 700; text-shadow: 0 0 6px rgba(0,255,70,.7); }
+  #cheat-panel .cheat-pair {
+    display: flex; gap: .5rem;
+    padding: .3rem 0; border-bottom: 1px solid rgba(0,255,70,.08);
+    font-size: .78rem;
+  }
+  #cheat-panel .cheat-en { flex:1; opacity:.75; }
+  #cheat-panel .cheat-it { flex:1; color:#00ff46; text-shadow: 0 0 5px rgba(0,255,70,.6); }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #0f0e17;
+    --bg2:      #1a1830;
+    --bg3:      #231f3a;
+    --surface:  #1e1c30;
+    --surface2: #2a2845;
+    --border:   rgba(255,255,255,0.08);
+    --border2:  rgba(255,255,255,0.18);
+    --text:     #eeeaf8;
+    --text2:    #a09cc0;
+    --text3:    #6a6690;
+    --green:    #00e5a0;
+    --green-light: rgba(0,229,160,0.15);
+    --green-dark:  #00a870;
+    --red:      #ff4e6a;
+    --red-light: rgba(255,78,106,0.15);
+    --red-dark:  #c0002a;
+    --purple:   #a78bfa;
+    --purple-light: rgba(167,139,250,0.15);
+    --purple-dark:  #6d28d9;
+    --coral:    #ff6b35;
+    --coral-light: rgba(255,107,53,0.15);
+    --coral-dark:  #c94d1a;
+    --blue:     #38bdf8;
+    --blue-light: rgba(56,189,248,0.15);
+    --blue-dark:  #0369a1;
+    --teal:     #2dd4bf;
+    --amber:    #fbbf24;
+    --amber-light: rgba(251,191,36,0.15);
+    --yellow:   #ffe600;
+    --radius: 10px; --radius-lg: 16px;
+    --glow-green:  0 0 12px rgba(0,229,160,.45);
+    --glow-purple: 0 0 12px rgba(167,139,250,.45);
+    --glow-coral:  0 0 12px rgba(255,107,53,.45);
+    --glow-blue:   0 0 12px rgba(56,189,248,.45);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 3.5rem 1rem 2rem;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(100,60,220,.25), transparent),
+      radial-gradient(ellipse 60% 40% at 80% 90%, rgba(0,200,140,.12), transparent);
+  }
+  #app { width: 100%; max-width: 540px; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; animation: fadeIn 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── SHARED TEXT ── */
+  .flag {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1rem; text-align: center; display: block;
+    margin-bottom: .6rem; color: var(--yellow);
+    text-shadow: 0 0 10px rgba(255,230,0,.5);
+    letter-spacing: .05em;
+  }
+  h1.game-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 1.4rem; font-weight: 400; text-align: center;
+    color: #fff; letter-spacing: .04em; margin-bottom: .4rem;
+    text-shadow: 0 0 20px rgba(167,139,250,.7), 0 2px 0 #3b0e8e;
+    line-height: 1.6;
+  }
+  .subtitle {
+    text-align: center; font-size: 13px;
+    color: var(--text2); margin-bottom: 2rem;
+  }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text2); cursor: pointer;
+    border: none; background: none; padding: 0 0 1rem;
+    font-family: inherit; transition: color .15s;
+  }
+  .back-btn:hover { color: var(--purple); }
+
+  /* ── HOME CARDS ── */
+  .card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .big-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem 1.25rem 1.25rem;
+    cursor: pointer; text-align: center;
+    transition: transform .15s, box-shadow .15s, border-color .2s;
+    position: relative; overflow: hidden;
+  }
+  .big-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .big-card:hover { transform: translateY(-4px) scale(1.02); }
+  .big-card .icon { font-size: 2.4rem; margin-bottom: .75rem; display: block; }
+  .big-card h2 { font-size: .9rem; font-weight: 800; color: #fff; margin-bottom: .4rem; letter-spacing: .02em; }
+  .big-card p  { font-size: 11px; color: var(--text2); line-height: 1.55; }
+  .big-card.grammar  { border-top: 3px solid var(--teal); box-shadow: 0 4px 20px rgba(45,212,191,.15); }
+  .big-card.grammar:hover  { box-shadow: var(--glow-green), 0 8px 24px rgba(45,212,191,.2); }
+  .big-card.vocab    { border-top: 3px solid var(--purple); box-shadow: 0 4px 20px rgba(167,139,250,.15); }
+  .big-card.vocab:hover    { box-shadow: var(--glow-purple), 0 8px 24px rgba(167,139,250,.2); }
+  .big-card.culture  { border-top: 3px solid var(--coral); box-shadow: 0 4px 20px rgba(255,107,53,.15); }
+  .big-card.culture:hover  { box-shadow: var(--glow-coral), 0 8px 24px rgba(255,107,53,.2); }
+  .big-card.irregulr { border-top: 3px solid var(--blue); box-shadow: 0 4px 20px rgba(56,189,248,.15); }
+  .big-card.irregulr:hover { box-shadow: var(--glow-blue), 0 8px 24px rgba(56,189,248,.2); }
+  .big-card.convo    { border-top: 3px solid var(--amber); box-shadow: 0 4px 20px rgba(251,191,36,.15); }
+  .big-card.convo:hover    { box-shadow: 0 0 12px rgba(251,191,36,.45), 0 8px 24px rgba(251,191,36,.2); }
+
+  /* ── CHATBOT ── */
+  .chat-window {
+    background: var(--surface); border: 1.5px solid var(--border2);
+    border-radius: var(--radius-lg); padding: .75rem;
+    height: 340px; overflow-y: auto; display: flex;
+    flex-direction: column; gap: .6rem; margin-bottom: .75rem;
+    scroll-behavior: smooth;
+  }
+  .chat-bubble {
+    max-width: 82%; padding: .65rem .95rem;
+    border-radius: 16px; font-size: .88rem; line-height: 1.55;
+    font-weight: 600; word-break: break-word;
+    animation: bubbleIn .25s ease;
+  }
+  @keyframes bubbleIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+  .bubble-bot {
+    background: var(--surface2); color: var(--text);
+    border-bottom-left-radius: 4px; align-self: flex-start;
+    border: 1px solid var(--border);
+  }
+  .bubble-user {
+    background: linear-gradient(135deg, var(--amber), #f59e0b);
+    color: #1a1000; border-bottom-right-radius: 4px;
+    align-self: flex-end;
+  }
+  .bubble-system {
+    background: rgba(167,139,250,.12); color: var(--purple);
+    border: 1px solid rgba(167,139,250,.25);
+    font-size: .78rem; font-weight: 700; text-align: center;
+    align-self: center; border-radius: 10px; padding: .4rem .85rem;
+    letter-spacing: .04em;
+  }
+  .chat-typing {
+    align-self: flex-start; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 16px;
+    border-bottom-left-radius: 4px; padding: .6rem .95rem;
+    display: none;
+  }
+  .chat-typing span {
+    display: inline-block; width: 7px; height: 7px;
+    background: var(--text3); border-radius: 50%; margin: 0 2px;
+    animation: dot-bounce .9s infinite;
+  }
+  .chat-typing span:nth-child(2){animation-delay:.2s}
+  .chat-typing span:nth-child(3){animation-delay:.4s}
+  @keyframes dot-bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+  .chat-input-wrap {
+    display: flex; gap: .5rem; align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1; font-size: .92rem; font-family: inherit; font-weight: 600;
+    padding: .75rem 1rem; border: 1.5px solid var(--border2);
+    border-radius: var(--radius); background: var(--surface);
+    color: #fff; outline: none; resize: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .chat-input::placeholder { color: var(--text3); font-weight: 400; }
+  .chat-input:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(251,191,36,.2); }
+  .chat-send-btn {
+    padding: .75rem 1.1rem; border-radius: var(--radius); border: none;
+    background: linear-gradient(135deg, var(--amber), #f59e0b);
+    color: #1a1000; font-size: 1.1rem; font-weight: 800;
+    cursor: pointer; transition: opacity .15s, transform .1s;
+    box-shadow: 0 4px 12px rgba(251,191,36,.35);
+  }
+  .chat-send-btn:hover { opacity: .9; transform: translateY(-1px); }
+  .chat-send-btn:disabled { opacity: .35; cursor: default; transform: none; }
+  .chat-suggestions {
+    display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem;
+  }
+  .chat-suggestion {
+    font-size: 11px; padding: 4px 12px;
+    border: 1px solid rgba(251,191,36,.4); border-radius: 20px;
+    color: var(--amber); background: rgba(251,191,36,.08);
+    cursor: pointer; font-family: inherit; font-weight: 700;
+    transition: all .15s;
+  }
+  .chat-suggestion:hover { background: rgba(251,191,36,.2); border-color: var(--amber); }
+  .chat-score-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--text2); margin-bottom: .5rem;
+    background: var(--surface2); border-radius: 8px; padding: .4rem .75rem;
+    border: 1px solid var(--border);
+  }
+  .chat-score-val { font-weight: 800; color: var(--amber); font-size: 14px; }
+
+  /* ── TOPIC LIST ── */
+  .topics-grid { display: grid; grid-template-columns: 1fr; gap: .6rem; margin: 1rem 0; }
+  .topic-btn {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: .9rem 1.1rem;
+    cursor: pointer; display: flex; align-items: center; gap: .9rem;
+    transition: border-color .2s, background .15s, transform .12s;
+    text-align: left; position: relative; overflow: hidden;
+  }
+  .topic-btn::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background: var(--purple); opacity: 0; transition: opacity .2s;
+  }
+  .topic-btn:hover { border-color: var(--border2); background: var(--surface2); transform: translateX(3px); }
+  .topic-btn:hover::before { opacity: 1; }
+  .topic-btn .t-icon  { font-size: 1.5rem; flex-shrink: 0; }
+  .topic-btn .t-title { font-size: .88rem; font-weight: 700; color: #fff; }
+  .topic-btn .t-desc  { font-size: 11px; color: var(--text2); margin-top: 2px; line-height: 1.4; }
+  .topic-btn .t-badge { margin-left: auto; font-size: 10px; font-weight: 700; background: var(--green-light); color: var(--green); border-radius: 6px; padding: 3px 10px; flex-shrink: 0; white-space: nowrap; border: 1px solid rgba(0,229,160,.3); }
+  .topic-btn .t-badge.purple { background: var(--purple-light); color: var(--purple); border-color: rgba(167,139,250,.3); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 8px; margin-bottom: 1.25rem; overflow: hidden; border: 1px solid var(--border); }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--teal)); border-radius: 99px; transition: width .45s cubic-bezier(.4,0,.2,1); box-shadow: 0 0 8px rgba(0,229,160,.5); }
+
+  /* ── QUIZ HEADER ── */
+  .quiz-header { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+  .quiz-icon { font-size: 1.3rem; }
+  .quiz-name  { font-size: .8rem; font-weight: 700; color: var(--text2); }
+  .score-pill { margin-left: auto; font-size: 12px; font-weight: 700; background: var(--surface2); border-radius: 99px; padding: 4px 14px; color: var(--yellow); border: 1px solid rgba(255,230,0,.25); }
+  .question-counter { font-size: 10px; color: var(--text3); margin-bottom: .5rem; letter-spacing: .1em; text-transform: uppercase; font-family: 'Press Start 2P', monospace; }
+  .question-text { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: .5rem; line-height: 1.6; }
+  .question-hint { font-size: 12px; color: var(--text2); margin-bottom: 1.2rem; background: var(--surface2); border-radius: 8px; padding: .5rem .85rem; display: inline-block; border: 1px solid var(--border); }
+
+  /* ── ANSWER INPUT ── */
+  .answer-wrap { display: flex; gap: .6rem; align-items: stretch; margin-bottom: .25rem; }
+  .answer-input {
+    flex: 1; font-size: 1rem; font-family: inherit; font-weight: 600;
+    padding: .85rem 1rem;
+    border: 1.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: #fff; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .answer-input::placeholder { color: var(--text3); font-weight: 400; }
+  .answer-input:focus   { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(167,139,250,.2); }
+  .answer-input.correct { border-color: var(--green)!important; background: var(--green-light)!important; color: var(--green)!important; font-weight: 700; box-shadow: var(--glow-green)!important; }
+  .answer-input.wrong   { border-color: var(--red)!important;   background: var(--red-light)!important;   color: var(--red)!important; }
+  .answer-input:disabled { cursor: default; }
+
+  /* ── BUTTONS ── */
+  .submit-btn {
+    padding: .85rem 1.25rem; border-radius: var(--radius); border: none;
+    background: linear-gradient(135deg, var(--purple), #7c3aed);
+    color: #fff; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    transition: opacity .15s, transform .1s;
+    box-shadow: 0 4px 12px rgba(124,58,237,.4);
+  }
+  .submit-btn:hover   { opacity: .9; transform: translateY(-1px); }
+  .submit-btn:active  { transform: scale(.97); }
+  .submit-btn:disabled { opacity: .35; cursor: default; transform: none; box-shadow: none; }
+
+  .next-btn {
+    display: none; width: 100%; margin-top: 1rem;
+    background: linear-gradient(135deg, var(--green), #00b87a);
+    border: none; border-radius: var(--radius);
+    padding: .9rem; font-size: 14px; font-weight: 700;
+    color: #0a2018; cursor: pointer; font-family: inherit;
+    transition: opacity .15s, transform .1s;
+    box-shadow: 0 4px 12px rgba(0,229,160,.35);
+  }
+  .next-btn:hover { opacity: .9; transform: translateY(-1px); }
+
+  /* ── HINT BUTTON ── */
+  .hint-toggle-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+    border: 1px dashed rgba(251,191,36,.4); border-radius: 6px;
+    padding: 4px 12px; background: rgba(251,191,36,.08); color: var(--text3);
+    font-family: inherit; transition: all .15s; margin-top: .5rem;
+  }
+  .hint-toggle-btn:hover { background: rgba(251,191,36,.15); color: var(--amber); border-color: var(--amber); }
+  .hint-toggle-btn.active { background: var(--amber-light); color: var(--amber); border-color: var(--amber); border-style: solid; }
+  .hint-chips { display: none; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+  .hint-chips.visible { display: flex; }
+  .hint-chip { font-size: 12px; padding: 4px 12px; border: 1px solid rgba(251,191,36,.3); border-radius: 6px; color: var(--amber); cursor: pointer; background: rgba(251,191,36,.08); transition: background .12s; font-family: inherit; font-weight: 600; }
+  .hint-chip:hover { background: rgba(251,191,36,.2); }
+
+  /* ── FEEDBACK ── */
+  .feedback-box { margin-top: 1rem; padding: .85rem 1rem; border-radius: var(--radius); font-size: 14px; line-height: 1.6; display: none; font-weight: 600; }
+  .feedback-box.correct { background: var(--green-light); color: var(--green); border: 1px solid rgba(0,229,160,.4); }
+  .feedback-box.wrong   { background: var(--red-light);   color: var(--red);   border: 1px solid rgba(255,78,106,.4); }
+
+  /* ── RESULTS ── */
+  .results-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 1.5rem 2rem; text-align: center; margin: .5rem 0 1.25rem;
+    position: relative; overflow: hidden;
+  }
+  .results-card::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(167,139,250,.12), transparent);
+    pointer-events: none;
+  }
+  .score-big   { font-family: 'Press Start 2P', monospace; font-size: 3rem; font-weight: 400; color: var(--yellow); text-shadow: 0 0 20px rgba(255,230,0,.5); letter-spacing: .05em; }
+  .score-label { font-size: 13px; color: var(--text2); margin-top: .5rem; margin-bottom: .75rem; }
+  .stars       { font-size: 2.2rem; margin: .5rem 0; letter-spacing: 4px; }
+  .result-msg  { font-size: .95rem; color: var(--text2); line-height: 1.6; margin-top: .5rem; }
+
+  .btn-row { display: flex; gap: .75rem; margin-top: .75rem; }
+  .btn-outline {
+    flex: 1; padding: .85rem; border-radius: var(--radius);
+    border: 1.5px solid var(--border2); background: var(--surface);
+    font-size: 13px; font-weight: 700; color: var(--text);
+    cursor: pointer; font-family: inherit; transition: background .15s, border-color .15s;
+  }
+  .btn-outline:hover { background: var(--surface2); border-color: var(--purple); color: var(--purple); }
+  .btn-primary {
+    flex: 1; padding: .85rem; border-radius: var(--radius); border: none;
+    background: linear-gradient(135deg, var(--green), #00b87a);
+    color: #062b1a; font-size: 13px; font-weight: 800;
+    cursor: pointer; font-family: inherit; transition: opacity .15s;
+    box-shadow: 0 4px 12px rgba(0,229,160,.3);
+  }
+  .btn-primary:hover { opacity: .9; }
+  .btn-primary.purple { background: linear-gradient(135deg, var(--purple), #7c3aed); color: #fff; box-shadow: 0 4px 12px rgba(124,58,237,.3); }
+
+  /* ── MATCH GAME ── */
+  .match-header { display: flex; align-items: center; gap: .6rem; margin-bottom: .75rem; flex-wrap: wrap; }
+  .match-round-badge { font-size: 10px; font-weight: 700; background: var(--purple-light); color: var(--purple); border-radius: 6px; padding: 3px 10px; border: 1px solid rgba(167,139,250,.3); }
+  .match-score-pill  { margin-left: auto; font-size: 12px; font-weight: 700; background: var(--surface2); border-radius: 99px; padding: 4px 12px; color: var(--yellow); border: 1px solid rgba(255,230,0,.2); }
+  .match-instructions { font-size: 12px; color: var(--amber); background: var(--amber-light); border-radius: 8px; padding: .6rem .85rem; margin-bottom: 1rem; border-left: 3px solid var(--amber); line-height: 1.5; font-weight: 600; }
+  .match-cat-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: .5rem; font-family: 'Press Start 2P', monospace; }
+  .match-progress-wrap { background: var(--surface2); border-radius: 99px; height: 6px; margin-bottom: 1rem; overflow: hidden; border: 1px solid var(--border); }
+  .match-progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), #7c3aed); border-radius: 99px; transition: width .4s ease; box-shadow: 0 0 8px rgba(167,139,250,.5); }
+  .match-arena { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-bottom: .65rem; }
+  .match-col { display: flex; flex-direction: column; gap: .35rem; }
+  .match-col-label { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text3); margin-bottom: .25rem; text-align: center; }
+  .match-item {
+    padding: .6rem .7rem; border-radius: var(--radius);
+    border: 1.5px solid var(--border2); background: var(--surface);
+    font-size: 12px; font-weight: 700; color: var(--text);
+    cursor: pointer; user-select: none;
+    transition: all .15s; text-align: center; line-height: 1.3;
+    min-height: 38px; display: flex; align-items: center; justify-content: center;
+  }
+  .match-item:hover:not(.matched-ok):not(.disabled-item) { border-color: var(--purple); background: var(--purple-light); color: var(--purple); box-shadow: var(--glow-purple); }
+  .match-item.selected     { border-color: var(--purple)!important; background: var(--purple-light)!important; color: var(--purple)!important; transform: scale(1.04); box-shadow: var(--glow-purple); }
+  .match-item.matched-ok   { border-color: var(--green)!important; background: var(--green-light)!important; color: var(--green)!important; cursor: default; pointer-events: none; box-shadow: var(--glow-green); }
+  .match-item.matched-wrong{ border-color: var(--red)!important; background: var(--red-light)!important; color: var(--red)!important; }
+  .match-feedback { margin-top: .5rem; padding: .7rem 1rem; border-radius: var(--radius); font-size: 13px; line-height: 1.5; display: none; font-weight: 600; }
+  .match-feedback.show { display: block; }
+  .match-feedback.ok  { background: var(--green-light); color: var(--green); border: 1px solid rgba(0,229,160,.4); }
+  .match-feedback.err { background: var(--red-light);   color: var(--red);   border: 1px solid rgba(255,78,106,.4); }
+  .match-next-btn { display: none; width: 100%; margin-top: .75rem; background: linear-gradient(135deg, var(--purple), #7c3aed); border: none; border-radius: var(--radius); padding: .85rem; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; font-family: inherit; transition: opacity .15s; box-shadow: 0 4px 12px rgba(124,58,237,.3); }
+  .match-next-btn:hover { opacity: .9; }
+  .match-results-card { background: var(--surface); border: 1.5px solid var(--border2); border-radius: var(--radius-lg); padding: 2rem 1.5rem; text-align: center; margin: .5rem 0 1.25rem; }
+  .match-score-big { font-family: 'Press Start 2P', monospace; font-size: 2.8rem; font-weight: 400; color: var(--yellow); text-shadow: 0 0 16px rgba(255,230,0,.5); }
+
+  /* ── SOON CARD ── */
+  .soon-card { background: var(--surface); border: 1.5px solid var(--border2); border-radius: var(--radius-lg); padding: 3rem 1.5rem 2.5rem; text-align: center; margin: 1rem 0; }
+  .soon-icon  { font-size: 3rem; display: block; margin-bottom: 1rem; }
+  .soon-title { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: .5rem; }
+  .soon-msg   { font-size: 13px; color: var(--text2); line-height: 1.7; }
+  .soon-badge { display: inline-block; margin-top: 1rem; font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 99px; }
+  .soon-badge.coral { background: var(--coral-light); color: var(--coral); border: 1px solid rgba(255,107,53,.3); }
+  .soon-badge.blue  { background: var(--blue-light);  color: var(--blue);  border: 1px solid rgba(56,189,248,.3); }
+
+  /* ── SECTION TITLES ── */
+  h1.game-title[style*="1.6rem"] {
+    font-family: 'Nunito', sans-serif !important;
+    font-size: 1.4rem !important;
+    font-weight: 800 !important;
+    color: #fff !important;
+    text-shadow: none !important;
+    letter-spacing: -.01em !important;
+  }
+
+  /* ── SEARCH BAR ── */
+  .search-wrap {
+    position: relative; margin: 1.25rem 0 1.5rem;
+  }
+  .search-icon {
+    position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+    font-size: 1rem; pointer-events: none; opacity: .5;
+  }
+  .search-input {
+    width: 100%; padding: .85rem 1rem .85rem 2.75rem;
+    background: var(--surface); border: 1.5px solid var(--border2);
+    border-radius: var(--radius-lg); color: #fff;
+    font-family: 'Nunito', sans-serif; font-size: .95rem; font-weight: 600;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  .search-input::placeholder { color: var(--text3); font-weight: 400; }
+  .search-input:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(167,139,250,.2), var(--glow-purple);
+  }
+  .search-dropdown {
+    display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--surface2); border: 1.5px solid var(--border2);
+    border-radius: var(--radius-lg); overflow: hidden; z-index: 100;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  }
+  .search-dropdown.open { display: block; }
+  .search-result {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .75rem 1rem; cursor: pointer;
+    transition: background .15s; border-bottom: 1px solid var(--border);
+    font-size: .88rem; font-weight: 600; color: var(--text);
+  }
+  .search-result:last-child { border-bottom: none; }
+  .search-result:hover { background: var(--surface); }
+  .search-result .sr-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .search-result .sr-title { flex: 1; }
+  .search-result .sr-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 5px; background: var(--purple-light);
+    color: var(--purple); flex-shrink: 0;
+  }
+  .search-result .sr-tag.green { background: var(--green-light); color: var(--green); }
+  .search-result .sr-tag.coral { background: var(--coral-light); color: var(--coral); }
+  .search-result .sr-tag.blue  { background: var(--blue-light);  color: var(--blue); }
+  .search-no-result {
+    padding: .85rem 1rem; font-size: .85rem;
+    color: var(--text3); text-align: center;
+  }
+
+  /* ── COUNTABLE/UNCOUNTABLE BUTTONS ── */
+  .cu-sentence {
+    font-size: 1.15rem; font-weight: 700; color: #fff;
+    line-height: 1.7; margin-bottom: 1.5rem;
+    background: var(--surface2); border: 1.5px solid var(--border2);
+    border-radius: var(--radius-lg); padding: 1.25rem 1.5rem;
+    text-align: center;
+  }
+  .cu-word {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--purple), #7c3aed);
+    color: #fff; border-radius: 6px;
+    padding: 2px 10px; font-style: normal;
+    box-shadow: var(--glow-purple);
+    animation: pulse-word 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse-word {
+    0%,100% { box-shadow: 0 0 8px rgba(167,139,250,.5); }
+    50%      { box-shadow: 0 0 18px rgba(167,139,250,.9); }
+  }
+  .cu-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .5rem; }
+  .cu-btn {
+    padding: 1.1rem 1rem; border-radius: var(--radius-lg); border: 2px solid;
+    font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800;
+    cursor: pointer; transition: all .15s; text-align: center; line-height: 1.3;
+  }
+  .cu-btn-c {
+    background: var(--green-light); border-color: var(--green); color: var(--green);
+  }
+  .cu-btn-c:hover { background: var(--green); color: #062b1a; box-shadow: var(--glow-green); transform: translateY(-2px); }
+  .cu-btn-u {
+    background: var(--red-light); border-color: var(--red); color: var(--red);
+  }
+  .cu-btn-u:hover { background: var(--red); color: #fff; box-shadow: 0 0 12px rgba(255,78,106,.45); transform: translateY(-2px); }
+  .cu-btn:disabled { opacity: .45; cursor: default; transform: none; }
+  .cu-btn.correct { color: #fff !important; transform: scale(1.04); }
+  .cu-btn-c.correct { background: var(--green) !important; box-shadow: var(--glow-green); }
+  .cu-btn-u.correct { background: var(--red) !important; box-shadow: 0 0 12px rgba(255,78,106,.45); }
+  .cu-btn.wrong { opacity: .3; }
+
+  /* ── MUCH / MANY / A LOT OF BUTTONS ── */
+  .mm-btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .65rem; margin-top: .5rem; }
+  .mm-btn {
+    padding: 1rem .5rem; border-radius: var(--radius-lg); border: 2px solid;
+    font-family: 'Nunito', sans-serif; font-size: .85rem; font-weight: 800;
+    cursor: pointer; transition: all .15s; text-align: center; line-height: 1.4;
+  }
+  .mm-btn-much {
+    background: rgba(56,189,248,.15); border-color: var(--blue); color: var(--blue);
+  }
+  .mm-btn-much:hover  { background: var(--blue); color: #fff; box-shadow: var(--glow-blue); transform: translateY(-2px); }
+  .mm-btn-many {
+    background: rgba(251,191,36,.15); border-color: var(--amber); color: var(--amber);
+  }
+  .mm-btn-many:hover  { background: var(--amber); color: #0a0a0a; box-shadow: 0 0 12px rgba(251,191,36,.5); transform: translateY(-2px); }
+  .mm-btn-alot {
+    background: var(--green-light); border-color: var(--green); color: var(--green);
+  }
+  .mm-btn-alot:hover  { background: var(--green); color: #062b1a; box-shadow: var(--glow-green); transform: translateY(-2px); }
+  .mm-btn:disabled { opacity: .4; cursor: default; transform: none; box-shadow: none; }
+  .mm-btn.correct { transform: scale(1.05) !important; }
+  .mm-btn-much.correct { background: var(--blue)  !important; color: #fff     !important; box-shadow: var(--glow-blue); }
+  .mm-btn-many.correct { background: var(--amber) !important; color: #0a0a0a  !important; box-shadow: 0 0 12px rgba(251,191,36,.5); }
+  .mm-btn-alot.correct { background: var(--green) !important; color: #062b1a  !important; box-shadow: var(--glow-green); }
+  .mm-btn.wrong { opacity: .25; }
+
+  /* ── SOME / ANY / A BUTTONS ── */
+  .sa-btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .65rem; margin-top: .5rem; }
+  .sa-btn {
+    padding: 1rem .5rem; border-radius: var(--radius-lg); border: 2px solid;
+    font-family: 'Nunito', sans-serif; font-size: .95rem; font-weight: 800;
+    cursor: pointer; transition: all .15s; text-align: center; line-height: 1.4;
+  }
+  .sa-btn-some { background: rgba(0,229,160,.15); border-color: var(--green); color: var(--green); }
+  .sa-btn-some:hover  { background: var(--green); color: #062b1a; box-shadow: var(--glow-green); transform: translateY(-2px); }
+  .sa-btn-any  { background: rgba(255,78,106,.15); border-color: var(--red);   color: var(--red); }
+  .sa-btn-any:hover   { background: var(--red);   color: #fff;    box-shadow: 0 0 12px rgba(255,78,106,.45); transform: translateY(-2px); }
+  .sa-btn-a    { background: rgba(56,189,248,.15); border-color: var(--blue);  color: var(--blue); }
+  .sa-btn-a:hover     { background: var(--blue);  color: #fff;    box-shadow: var(--glow-blue); transform: translateY(-2px); }
+  .sa-btn:disabled { opacity: .4; cursor: default; transform: none; box-shadow: none; }
+  .sa-btn.correct { transform: scale(1.05) !important; color: #fff !important; }
+  .sa-btn-some.correct { background: var(--green) !important; color: #062b1a !important; box-shadow: var(--glow-green); }
+  .sa-btn-any.correct  { background: var(--red)   !important; color: #fff    !important; box-shadow: 0 0 12px rgba(255,78,106,.45); }
+  .sa-btn-a.correct    { background: var(--blue)  !important; color: #fff    !important; box-shadow: var(--glow-blue); }
+  .sa-btn.wrong { opacity: .25; }
+
+  /* ── SOME / ANY / A BUTTONS ── */
+  .sa-btn-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .65rem; margin-top: .5rem; }
+  .sa-btn {
+    padding: 1rem .5rem; border-radius: var(--radius-lg); border: 2px solid;
+    font-family: 'Nunito', sans-serif; font-size: .88rem; font-weight: 800;
+    cursor: pointer; transition: all .15s; text-align: center; line-height: 1.4;
+  }
+  .sa-btn-some { background: rgba(167,139,250,.15); border-color: var(--purple); color: var(--purple); }
+  .sa-btn-some:hover { background: var(--purple); color: #fff; box-shadow: var(--glow-purple); transform: translateY(-2px); }
+  .sa-btn-any  { background: rgba(255,107,53,.15);  border-color: var(--coral);  color: var(--coral); }
+  .sa-btn-any:hover  { background: var(--coral);  color: #fff; box-shadow: var(--glow-coral);  transform: translateY(-2px); }
+  .sa-btn-a    { background: rgba(0,229,160,.15);   border-color: var(--green);  color: var(--green); }
+  .sa-btn-a:hover    { background: var(--green);  color: #062b1a; box-shadow: var(--glow-green);  transform: translateY(-2px); }
+  .sa-btn:disabled { opacity: .4; cursor: default; transform: none; box-shadow: none; }
+  .sa-btn.correct { transform: scale(1.05) !important; }
+  .sa-btn-some.correct { background: var(--purple) !important; color: #fff    !important; box-shadow: var(--glow-purple); }
+  .sa-btn-any.correct  { background: var(--coral)  !important; color: #fff    !important; box-shadow: var(--glow-coral); }
+  .sa-btn-a.correct    { background: var(--green)  !important; color: #062b1a !important; box-shadow: var(--glow-green); }
+  .sa-btn.wrong { opacity: .25; }
+
+  /* ── MODE BUTTONS (top-right fixed) ── */
+  #mode-bar {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: .5rem; z-index: 9000;
+    pointer-events: auto;
+  }
+  .mode-btn {
+    font-family: 'Share Tech Mono', 'Press Start 2P', monospace;
+    font-size: 10px; font-weight: 700; letter-spacing: .04em;
+    padding: 5px 12px; border-radius: 20px; cursor: pointer;
+    border: 1.5px solid; transition: all .2s;
+    white-space: nowrap;
+  }
+  /* HARD */
+  #btn-hard { background: rgba(255,78,106,.12); border-color: rgba(255,78,106,.35); color: var(--text3); }
+  #btn-hard:hover { border-color: var(--red); color: var(--red); }
+  #btn-hard.active { background: rgba(255,78,106,.25); border-color: var(--red); color: var(--red); box-shadow: 0 0 10px rgba(255,78,106,.4); }
+  /* SCHOOL */
+  #btn-school { background: rgba(56,189,248,.12); border-color: rgba(56,189,248,.3); color: var(--text3); }
+  #btn-school:hover { border-color: var(--blue); color: var(--blue); }
+  #btn-school.active { background: rgba(56,189,248,.25); border-color: var(--blue); color: var(--blue); box-shadow: 0 0 10px rgba(56,189,248,.4); }
+
+  /* school mode — lock overlay on topic buttons */
+  .topic-btn.locked-topic { opacity: .4; pointer-events: none; cursor: not-allowed; }
+  .topic-btn.locked-topic::after {
+    content: '🔒'; position: absolute; right: .85rem; top: 50%;
+    transform: translateY(-50%); font-size: 1rem;
+  }
+  .topic-btn { position: relative; }
+
+  /* hard mode — question card accent */
+  body.hard-mode .question-text { color: var(--red) !important; }
+  body.hard-mode .quiz-name::after { content: ' 🔥'; }
+  body.hard-mode .progress-bar-fill { background: linear-gradient(90deg, var(--red), #ff8c42) !important; }
+  body.hard-mode .submit-btn { background: linear-gradient(135deg, var(--red), #c0002a) !important; }
+  body.hard-mode .next-btn   { background: linear-gradient(135deg, var(--red), #c0002a) !important; color: #fff !important; }
+
+  /* school mode banner */
+  #school-banner {
+    display: none; text-align: center; font-size: 11px; font-weight: 700;
+    color: var(--blue); letter-spacing: .06em; padding: .35rem;
+    background: rgba(56,189,248,.1); border-radius: 8px;
+    border: 1px solid rgba(56,189,248,.3); margin-bottom: .75rem;
+  }
+  #school-banner.visible { display: block; }
+
+  @media (max-width:400px) {
+    .card-grid   { grid-template-columns: 1fr; }
+    .match-arena { grid-template-columns: 1fr; }
+    .match-col   { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .match-item  { flex: 1; min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HACKER MODE BADGE -->
+  <div id="hacker-badge" onclick="toggleCheatPanel()">⚡ ADMIN MODE</div>
+
+  <!-- MODE BUTTONS -->
+  <div id="mode-bar">
+    <button class="mode-btn" id="btn-hard"   onclick="toggleHardMode()">⚡ Simple</button>
+    <button class="mode-btn" id="btn-school" onclick="toggleSchoolMode()">🎓 Libero</button>
+  </div>
+
+  <!-- SCHOOL BANNER (shown inside each screen) -->
+  <div id="school-banner">🎓 MODALITÀ SCUOLA — completa gli esercizi in ordine!</div>
+
+  <!-- CHEAT PANEL -->
+  <div id="cheat-panel">
+    <button class="close-cheat" onclick="toggleCheatPanel()">✕ CHIUDI</button>
+    <h2>⚡ ADMIN — RISPOSTE DEL GIOCO CORRENTE</h2>
+    <div id="cheat-content"></div>
+  </div>
+
+  <div id="screen-home" class="screen active">
+    <span class="flag">2° Media</span>
+    <h1 class="game-title">English Quest</h1>
+    <p class="subtitle">Scegli un argomento e metti alla prova il tuo inglese!</p>
+
+    <!-- SEARCH BAR -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="search-input"
+             placeholder="Cerca un esercizio… es. Past Simple, Scotland, Hair…"
+             autocomplete="off" spellcheck="false"
+             oninput="onSearch(this.value)"
+             onkeydown="onSearchKey(event)"/>
+      <div class="search-dropdown" id="search-dropdown"></div>
+    </div>
+
+    <div class="card-grid">
+      <div class="big-card grammar" onclick="goTo('screen-grammar-topics')">
+        <span class="icon">📚</span><h2>Grammar</h2>
+        <p>Present Simple, Present Continuous, Past Simple, modali e altro</p>
+      </div>
+      <div class="big-card vocab" onclick="goTo('screen-vocab-topics')">
+        <span class="icon">🔤</span><h2>Vocabulary</h2>
+        <p>Descrizione fisica, capelli, aspetto, luoghi, preposizioni</p>
+      </div>
+      <div class="big-card culture" onclick="goTo('screen-culture-soon')">
+        <span class="icon">🏰</span><h2>Culture</h2>
+        <p>Storia, tradizioni e curiosità del mondo anglofono</p>
+      </div>
+      <div class="big-card irregulr" onclick="goTo('screen-irr-soon')">
+        <span class="icon">⚡</span><h2>Irregular Verbs</h2>
+        <p>Infinito, Past Simple e Past Participle — trova le coppie!</p>
+      </div>
+      <div class="big-card convo" onclick="goTo('screen-convo-topics')" style="grid-column:1/-1">
+        <span class="icon">💬</span><h2>Conversation</h2>
+        <p>Dialoghi reali con un chatbot — impara a parlare in inglese!</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-grammar-topics" class="screen">
+    <button class="back-btn" onclick="goTo('screen-home')">← Indietro</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">Grammar</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Scegli un argomento</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startGame('present-simple')">
+        <span class="t-icon">🟢</span>
+        <div><div class="t-title">Present Simple — to be</div><div class="t-desc">Am / is / are: affermativo, negativo, interrogativo</div></div>
+        <span class="t-badge">12 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startGame('present-continuous')">
+        <span class="t-icon">🔄</span>
+        <div><div class="t-title">Present Continuous</div><div class="t-desc">Am/is/are + -ing: affermativo, negativo, interrogativo</div></div>
+        <span class="t-badge">12 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startGame('past-simple')">
+        <span class="t-icon">⏰</span>
+        <div><div class="t-title">Past Simple</div><div class="t-desc">Verbi regolari: affermativo, negativo, interrogativo</div></div>
+        <span class="t-badge">10 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startGame('modals')">
+        <span class="t-icon">⚖️</span>
+        <div><div class="t-title">Must / Mustn't / Have to</div><div class="t-desc">Obbligo, divieto e necessità</div></div>
+        <span class="t-badge">10 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startGame('countable')">
+        <span class="t-icon">🔢</span>
+        <div><div class="t-title">Countable &amp; Uncountable</div><div class="t-desc">Classifica i sostantivi correttamente</div></div>
+        <span class="t-badge">10 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startGame('much-many')">
+        <span class="t-icon">📊</span>
+        <div><div class="t-title">Much / Many / A lot of</div><div class="t-desc">Quantificatori in frasi affermative e negative</div></div>
+        <span class="t-badge">12 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startGame('some-any')">
+        <span class="t-icon">🔷</span>
+        <div><div class="t-title">Some / Any / A</div><div class="t-desc">Articolo, quantificatori positivi e negativi</div></div>
+        <span class="t-badge">12 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startGame('how-often')">
+        <span class="t-icon">🔁</span>
+        <div><div class="t-title">How Often…? Frequency</div><div class="t-desc">Parola interrogativa e espressioni di frequenza</div></div>
+        <span class="t-badge">10 domande</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-vocab-topics" class="screen">
+    <button class="back-btn" onclick="goTo('screen-home')">← Indietro</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">Vocabulary</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Collega la parola inglese alla traduzione italiana</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startMatch('physical')">
+        <span class="t-icon">👤</span>
+        <div><div class="t-title">Physical Description</div><div class="t-desc">Corporatura, viso, caratteristiche fisiche</div></div>
+        <span class="t-badge purple">4 round</span>
+      </div>
+      <div class="topic-btn" onclick="startMatch('hair')">
+        <span class="t-icon">💇</span>
+        <div><div class="t-title">Hair</div><div class="t-desc">Colori, tipi e acconciature</div></div>
+        <span class="t-badge purple">3 round</span>
+      </div>
+      <div class="topic-btn" onclick="startMatch('appearance')">
+        <span class="t-icon">✨</span>
+        <div><div class="t-title">Appearance</div><div class="t-desc">Aggettivi per descrivere l'aspetto</div></div>
+        <span class="t-badge purple">2 round</span>
+      </div>
+      <div class="topic-btn" onclick="startMatch('places')">
+        <span class="t-icon">🏙️</span>
+        <div><div class="t-title">Places in Town</div><div class="t-desc">Negozi, luoghi, strade e servizi della città</div></div>
+        <span class="t-badge purple">6 round</span>
+      </div>
+      <div class="topic-btn" onclick="startMatch('prepositions')">
+        <span class="t-icon">🧭</span>
+        <div><div class="t-title">Prepositions of Movement</div><div class="t-desc">across, around, over, past, through, under</div></div>
+        <span class="t-badge purple">1 round</span>
+      </div>
+      <div class="topic-btn" onclick="startMatch('media')">
+        <span class="t-icon">🎬</span>
+        <div><div class="t-title">Films & Television</div><div class="t-desc">Generi cinematografici e programmi televisivi</div></div>
+        <span class="t-badge purple">4 round</span>
+      </div>
+      <div class="topic-btn" onclick="startMatch('food')">
+        <span class="t-icon">🍎</span>
+        <div><div class="t-title">Food & Quantities</div><div class="t-desc">Contenitori, misure, frutta, verdura e ingredienti</div></div>
+        <span class="t-badge purple">6 round</span>
+      </div>
+      <div class="topic-btn" onclick="startMatch('cooking')">
+        <span class="t-icon">🍳</span>
+        <div><div class="t-title">Cooking Verbs</div><div class="t-desc">beat, chop, grate, mix, peel, pour, slice…</div></div>
+        <span class="t-badge purple">2 round</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CULTURE — MENU NAZIONI ══ -->
+  <div id="screen-culture-soon" class="screen">
+    <button class="back-btn" onclick="goTo('screen-home')">← Indietro</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">Culture</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Scegli una nazione</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="goTo('screen-culture-england')">
+        <span class="t-icon">🌹</span>
+        <div><div class="t-title">England</div><div class="t-desc">Storia e geografia dell'Inghilterra</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">2 categorie</span>
+      </div>
+      <div class="topic-btn" onclick="goTo('screen-culture-scotland')">
+        <span class="t-icon">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>
+        <div><div class="t-title">Scotland</div><div class="t-desc">Storia e geografia della Scozia</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">2 categorie</span>
+      </div>
+      <div class="topic-btn" onclick="goTo('screen-culture-wales')">
+        <span class="t-icon">🐉</span>
+        <div><div class="t-title">Wales</div><div class="t-desc">Storia e geografia del Galles</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">2 categorie</span>
+      </div>
+      <div class="topic-btn" onclick="goTo('screen-culture-nireland')">
+        <span class="t-icon">☘️</span>
+        <div><div class="t-title">Northern Ireland</div><div class="t-desc">Storia e geografia dell'Irlanda del Nord</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">2 categorie</span>
+      </div>
+      <div class="topic-btn" onclick="goTo('screen-culture-uk')">
+        <span class="t-icon">🇬🇧</span>
+        <div><div class="t-title">United Kingdom</div><div class="t-desc">Storia e geografia del Regno Unito nel suo insieme</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">2 categorie</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ENGLAND ══ -->
+  <div id="screen-culture-england" class="screen">
+    <button class="back-btn" onclick="goTo('screen-culture-soon')">← Nazioni</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">🌹 England</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Scegli un argomento</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startCulture('england-history')">
+        <span class="t-icon">📜</span>
+        <div><div class="t-title">History</div><div class="t-desc">La storia dell'Inghilterra — personaggi, eventi, date</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">10 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startCulture('england-geography')">
+        <span class="t-icon">🗺️</span>
+        <div><div class="t-title">Geography</div><div class="t-desc">Città, fiumi, regioni e luoghi famosi</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">Coming soon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCOTLAND ══ -->
+  <div id="screen-culture-scotland" class="screen">
+    <button class="back-btn" onclick="goTo('screen-culture-soon')">← Nazioni</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Scegli un argomento</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startCulture('scotland-history')">
+        <span class="t-icon">📜</span>
+        <div><div class="t-title">History</div><div class="t-desc">La storia della Scozia — clan, castelli e tradizioni</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">10 domande</span>
+      </div>
+      <div class="topic-btn" onclick="startCulture('scotland-geography')">
+        <span class="t-icon">🗺️</span>
+        <div><div class="t-title">Geography</div><div class="t-desc">Highlands, isole, città e paesaggi</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">10 domande</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ WALES ══ -->
+  <div id="screen-culture-wales" class="screen">
+    <button class="back-btn" onclick="goTo('screen-culture-soon')">← Nazioni</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">🐉 Wales</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Scegli un argomento</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startCulture('wales-history')">
+        <span class="t-icon">📜</span>
+        <div><div class="t-title">History</div><div class="t-desc">La storia del Galles — re Artù, druidi e cultura celtica</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">Coming soon</span>
+      </div>
+      <div class="topic-btn" onclick="startCulture('wales-geography')">
+        <span class="t-icon">🗺️</span>
+        <div><div class="t-title">Geography</div><div class="t-desc">Montagne, coste, parchi nazionali e città</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">Coming soon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ NORTHERN IRELAND ══ -->
+  <div id="screen-culture-nireland" class="screen">
+    <button class="back-btn" onclick="goTo('screen-culture-soon')">← Nazioni</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">☘️ Northern Ireland</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Scegli un argomento</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startCulture('nireland-history')">
+        <span class="t-icon">📜</span>
+        <div><div class="t-title">History</div><div class="t-desc">La storia dell'Irlanda del Nord — origini e tradizioni</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">Coming soon</span>
+      </div>
+      <div class="topic-btn" onclick="startCulture('nireland-geography')">
+        <span class="t-icon">🗺️</span>
+        <div><div class="t-title">Geography</div><div class="t-desc">Giants' Causeway, Belfast e le coste nord-irlandesi</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">Coming soon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ UNITED KINGDOM ══ -->
+  <div id="screen-culture-uk" class="screen">
+    <button class="back-btn" onclick="goTo('screen-culture-soon')">← Nazioni</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">🇬🇧 United Kingdom</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Scegli un argomento</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startCulture('uk-history')">
+        <span class="t-icon">📜</span>
+        <div><div class="t-title">History</div><div class="t-desc">La storia del Regno Unito — monarchia, impero e modernità</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">Coming soon</span>
+      </div>
+      <div class="topic-btn" onclick="startCulture('uk-geography')">
+        <span class="t-icon">🗺️</span>
+        <div><div class="t-title">Geography</div><div class="t-desc">Capitali, regioni, isole e luoghi simbolo del UK</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">Coming soon</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CULTURE QUIZ ══ -->
+  <div id="screen-culture-quiz" class="screen">
+    <button class="back-btn" id="culture-back-btn">← Indietro</button>
+    <div class="quiz-header">
+      <span class="quiz-icon" id="culture-quiz-icon"></span>
+      <span class="quiz-name"  id="culture-quiz-name"></span>
+      <div class="score-pill">Punti: <span id="culture-live-score">0</span></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="culture-progress-bar" style="background:var(--coral);"></div></div>
+    <div class="question-counter" id="culture-question-counter"></div>
+    <div class="question-text"    id="culture-question-text"></div>
+    <div class="question-hint"    id="culture-question-hint"></div>
+    <div class="answer-wrap">
+      <input type="text" class="answer-input" id="culture-answer-input"
+             placeholder="Scrivi la tua risposta…"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <button class="submit-btn" id="culture-submit-btn"
+              onclick="submitCultureAnswer()"
+              style="background:var(--coral);">Conferma</button>
+    </div>
+    <button class="hint-toggle-btn" id="culture-hint-toggle" onclick="toggleHints('culture-hint-chips','culture-hint-toggle')">💡 Mostra suggerimenti</button>
+    <div class="hint-chips" id="culture-hint-chips"></div>
+    <div class="feedback-box" id="culture-feedback-box"></div>
+    <button class="next-btn"  id="culture-next-btn"
+            onclick="nextCultureQuestion()"
+            style="background:var(--coral);">Continua →</button>
+  </div>
+
+  <!-- ══ CULTURE RESULTS ══ -->
+  <div id="screen-culture-results" class="screen">
+    <div class="results-card">
+      <div class="score-big"  id="culture-result-score" style="color:var(--coral);"></div>
+      <div class="score-label">domande corrette</div>
+      <div class="stars"      id="culture-result-stars"></div>
+      <div class="result-msg" id="culture-result-msg"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline" id="culture-result-back-btn">← Menu</button>
+      <button class="btn-primary"  id="culture-result-restart-btn" style="background:var(--coral);">Rigioca ↺</button>
+    </div>
+  </div>
+
+  <!-- ══ CONVERSATION TOPICS ══ -->
+  <div id="screen-convo-topics" class="screen">
+    <button class="back-btn" onclick="goTo('screen-home')">← Indietro</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">💬 Conversation</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Scegli un dialogo e chatta in inglese!</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startConvo('friend')">
+        <span class="t-icon">🧑‍🤝‍🧑</span>
+        <div>
+          <div class="t-title">Friend</div>
+          <div class="t-desc">Invita un amico a uscire — Are you doing anything on…?</div>
+        </div>
+        <span class="t-badge" style="background:rgba(251,191,36,.15);color:var(--amber);border:1px solid rgba(251,191,36,.3);">5 turni</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CHATBOT SCREEN ══ -->
+  <div id="screen-convo" class="screen">
+    <button class="back-btn" onclick="goTo('screen-convo-topics')">← Menu</button>
+    <div class="quiz-header">
+      <span class="quiz-icon" id="convo-icon">🧑‍🤝‍🧑</span>
+      <span class="quiz-name"  id="convo-name">Friend</span>
+      <div class="score-pill">Punti: <span id="convo-score">0</span></div>
+    </div>
+    <div class="chat-window" id="chat-window">
+      <div class="chat-typing" id="chat-typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+    <div class="chat-input-wrap" style="margin-top:.5rem;">
+      <input type="text" class="chat-input" id="chat-input"
+             placeholder="Scrivi la tua risposta in inglese…"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+             onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="chat-send-btn" id="chat-send" onclick="sendChat()">➤</button>
+    </div>
+    <button class="hint-toggle-btn" id="convo-hint-btn"
+            onclick="toggleConvoHints()"
+            style="margin-top:.6rem;">💡 Frasi utili</button>
+    <div class="chat-suggestions" id="chat-suggestions" style="display:none;margin-top:.4rem;"></div>
+  </div>
+
+  <!-- ══ CONVO RESULTS ══ -->
+  <div id="screen-convo-results" class="screen">
+    <div class="results-card">
+      <div class="score-big" id="convo-final-score" style="color:var(--amber);"></div>
+      <div class="score-label">punti conversazione</div>
+      <div class="stars"     id="convo-final-stars"></div>
+      <div class="result-msg" id="convo-final-msg"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="goTo('screen-convo-topics')">Altri dialoghi</button>
+      <button class="btn-primary"  id="convo-restart-btn"
+              style="background:linear-gradient(135deg,var(--amber),#f59e0b);color:#1a1000;">
+        Rigioca ↺
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ IRREGULAR VERBS TOPICS ══ -->
+  <div id="screen-irr-soon" class="screen">
+    <button class="back-btn" onclick="goTo('screen-home')">← Indietro</button>
+    <h1 class="game-title" style="font-size:1.6rem;text-align:left">Irregular Verbs</h1>
+    <p class="subtitle" style="text-align:left;margin-bottom:1rem">Ti mostro una forma — tu completi le altre due!</p>
+    <div class="topics-grid">
+      <div class="topic-btn" onclick="startIrr('base')">
+        <span class="t-icon">🔵</span>
+        <div><div class="t-title">Dall'Infinitive</div><div class="t-desc">Vedi l'infinito → scrivi Past Simple e Past Participle</div></div>
+        <span class="t-badge" style="background:var(--blue-light);color:var(--blue-dark);">15 verbi</span>
+      </div>
+      <div class="topic-btn" onclick="startIrr('past')">
+        <span class="t-icon">🟢</span>
+        <div><div class="t-title">Dal Past Simple</div><div class="t-desc">Vedi il past simple → scrivi infinito e past participle</div></div>
+        <span class="t-badge" style="background:var(--blue-light);color:var(--blue-dark);">15 verbi</span>
+      </div>
+      <div class="topic-btn" onclick="startIrr('pp')">
+        <span class="t-icon">🟣</span>
+        <div><div class="t-title">Dal Past Participle</div><div class="t-desc">Vedi il participio → scrivi infinito e past simple</div></div>
+        <span class="t-badge" style="background:var(--blue-light);color:var(--blue-dark);">15 verbi</span>
+      </div>
+      <div class="topic-btn" onclick="startIrr('random')">
+        <span class="t-icon">🎲</span>
+        <div><div class="t-title">Modalità Mista</div><div class="t-desc">Forma casuale ogni volta — la più difficile!</div></div>
+        <span class="t-badge" style="background:var(--blue-light);color:var(--blue-dark);">15 verbi</span>
+      </div>
+      <div class="topic-btn" onclick="startIrr('it')">
+        <span class="t-icon">🇮🇹</span>
+        <div><div class="t-title">Dall'Italiano</div><div class="t-desc">Vedi il verbo in italiano → scrivi tutte e tre le forme inglesi</div></div>
+        <span class="t-badge" style="background:var(--coral-light);color:var(--coral-dark);">15 verbi</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ IRR VERBS EXERCISE ══ -->
+  <div id="screen-irr" class="screen">
+    <button class="back-btn" onclick="goTo('screen-irr-soon')">← Menu</button>
+    <div class="quiz-header">
+      <span class="quiz-icon">⚡</span>
+      <span class="quiz-name" id="irr-mode-name"></span>
+      <div class="score-pill">Punti: <span id="irr-score">0</span></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="irr-bar" style="background:var(--blue);"></div></div>
+    <div class="question-counter" id="irr-counter"></div>
+
+    <!-- verb card -->
+    <div id="irr-given-box" style="background:var(--blue-light);border:1.5px solid var(--blue);border-radius:var(--radius-lg);padding:1.25rem 1.5rem;margin-bottom:1.25rem;text-align:center;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-dark);margin-bottom:.35rem;" id="irr-given-label"></div>
+      <div style="font-size:2rem;font-weight:700;color:var(--blue-dark);letter-spacing:-.02em;" id="irr-given-word"></div>
+    </div>
+
+    <!-- two input rows -->
+    <div id="irr-fields" style="display:flex;flex-direction:column;gap:.75rem;"></div>
+
+    <button class="submit-btn" id="irr-submit" onclick="submitIrr()" style="width:100%;margin-top:1rem;background:var(--blue);">Conferma</button>
+    <div class="feedback-box" id="irr-feedback" style="margin-top:1rem;"></div>
+    <button class="next-btn"  id="irr-next" onclick="nextIrr()" style="background:var(--blue);">Continua →</button>
+  </div>
+
+  <!-- ══ IRR RESULTS ══ -->
+  <div id="screen-irr-results" class="screen">
+    <div class="results-card">
+      <div class="score-big"  id="irr-final-score" style="color:var(--blue);"></div>
+      <div class="score-label" id="irr-final-label"></div>
+      <div class="stars"      id="irr-final-stars"></div>
+      <div class="result-msg" id="irr-final-msg"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="goTo('screen-irr-soon')">Altri giochi</button>
+      <button class="btn-primary"  id="irr-restart-btn" style="background:var(--blue);">Rigioca ↺</button>
+    </div>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <button class="back-btn" onclick="goTo('screen-grammar-topics')">← Menu</button>
+    <div class="quiz-header">
+      <span class="quiz-icon" id="quiz-icon"></span>
+      <span class="quiz-name"  id="quiz-name"></span>
+      <div class="score-pill">Punti: <span id="live-score">0</span></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar"></div></div>
+    <div class="question-counter" id="question-counter"></div>
+    <div class="question-text"    id="question-text"></div>
+    <div class="question-hint"    id="question-hint"></div>
+    <div class="answer-wrap">
+      <input type="text" class="answer-input" id="answer-input" placeholder="Scrivi la tua risposta…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <button class="submit-btn" id="submit-btn" onclick="submitAnswer()">Conferma</button>
+    </div>
+    <button class="hint-toggle-btn" id="hint-toggle-btn" onclick="toggleHints('hint-chips','hint-toggle-btn')">💡 Mostra suggerimenti</button>
+    <div class="hint-chips" id="hint-chips"></div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <button class="next-btn"  id="next-btn" onclick="nextQuestion()">Continua →</button>
+  </div>
+
+  <!-- ══ COUNTABLE/UNCOUNTABLE SCREEN ══ -->
+  <div id="screen-cu" class="screen">
+    <button class="back-btn" onclick="goTo('screen-grammar-topics')">← Menu</button>
+    <div class="quiz-header">
+      <span class="quiz-icon">🔢</span>
+      <span class="quiz-name">Countable &amp; Uncountable</span>
+      <div class="score-pill">Punti: <span id="cu-score">0</span></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="cu-bar"></div></div>
+    <div class="question-counter" id="cu-counter"></div>
+    <div class="cu-sentence"      id="cu-sentence"></div>
+    <div class="cu-btn-row">
+      <button class="cu-btn cu-btn-c" id="cu-btn-c" onclick="answerCU('C')">
+        ✔ Countable<br><span style="font-size:.75rem;opacity:.8;">si può contare</span>
+      </button>
+      <button class="cu-btn cu-btn-u" id="cu-btn-u" onclick="answerCU('U')">
+        ∞ Uncountable<br><span style="font-size:.75rem;opacity:.8;">non si conta</span>
+      </button>
+    </div>
+    <div class="feedback-box" id="cu-feedback"></div>
+    <button class="next-btn" id="cu-next" onclick="nextCU()">Continua →</button>
+  </div>
+
+  <!-- ══ CU RESULTS ══ -->
+  <div id="screen-cu-results" class="screen">
+    <div class="results-card">
+      <div class="score-big"  id="cu-final-score"></div>
+      <div class="score-label">risposte corrette</div>
+      <div class="stars"      id="cu-final-stars"></div>
+      <div class="result-msg" id="cu-final-msg"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="goTo('screen-grammar-topics')">Altri giochi</button>
+      <button class="btn-primary"  onclick="restartCU()">Rigioca ↺</button>
+    </div>
+  </div>
+
+  <div id="screen-results" class="screen">
+    <div class="results-card">
+      <div class="score-big"  id="result-score"></div>
+      <div class="score-label">domande corrette</div>
+      <div class="stars"      id="result-stars"></div>
+      <div class="result-msg" id="result-msg"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="goTo('screen-grammar-topics')">Altri giochi</button>
+      <button class="btn-primary"  onclick="restartGame()">Rigioca ↺</button>
+    </div>
+  </div>
+
+  <div id="screen-match" class="screen">
+    <button class="back-btn" id="match-back-btn">← Menu</button>
+    <div class="match-header">
+      <span class="quiz-icon"         id="match-icon"></span>
+      <span class="quiz-name"         id="match-name"></span>
+      <span class="match-round-badge" id="match-round-badge"></span>
+      <div  class="match-score-pill">✓ <span id="match-score">0</span></div>
+    </div>
+    <div class="match-progress-wrap"><div class="match-progress-fill" id="match-progress"></div></div>
+    <div class="match-instructions">
+      👆 Clicca una parola <strong>inglese</strong>, poi clicca la <strong>traduzione italiana</strong> per collegarle. Clicca di nuovo per deselezionare.
+    </div>
+    <div class="match-cat-label" id="match-cat-label"></div>
+    <div class="match-arena">
+      <div><div class="match-col-label">🇬🇧 English</div><div class="match-col" id="col-en"></div></div>
+      <div><div class="match-col-label">🇮🇹 Italiano</div><div class="match-col" id="col-it"></div></div>
+    </div>
+    <div class="match-feedback"  id="match-feedback"></div>
+    <button class="match-next-btn" id="match-next-btn" onclick="matchNextRound()">Round successivo →</button>
+  </div>
+
+  <div id="screen-match-results" class="screen">
+    <div class="match-results-card">
+      <div class="match-score-big"  id="match-final-score"></div>
+      <div class="score-label"      id="match-final-label"></div>
+      <div class="stars"            id="match-final-stars"></div>
+      <div class="result-msg"       id="match-final-msg"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline"        onclick="goTo('screen-vocab-topics')">Altri temi</button>
+      <button class="btn-primary purple" id="match-restart-btn">Rigioca ↺</button>
+    </div>
+  </div>
+
+  <!-- ══ MUCH/MANY/A LOT OF SCREEN ══ -->
+  <div id="screen-mm" class="screen">
+    <button class="back-btn" onclick="goTo('screen-grammar-topics')">← Menu</button>
+    <div class="quiz-header">
+      <span class="quiz-icon">📊</span>
+      <span class="quiz-name">Much / Many / A lot of</span>
+      <div class="score-pill">Punti: <span id="mm-score">0</span></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="mm-bar"></div></div>
+    <div class="question-counter" id="mm-counter"></div>
+    <div class="cu-sentence" id="mm-sentence"></div>
+    <div class="question-hint" id="mm-hint" style="margin-bottom:.75rem;display:none;"></div>
+    <button class="hint-toggle-btn" id="mm-hint-btn" onclick="toggleMMHint()" style="margin-bottom:.75rem;">💡 Mostra suggerimento</button>
+    <div class="mm-btn-row">
+      <button class="mm-btn mm-btn-much" id="mm-btn-much" onclick="answerMM('much')">
+        MUCH<br><span style="font-size:.7rem;opacity:.75;">uncountable</span>
+      </button>
+      <button class="mm-btn mm-btn-many" id="mm-btn-many" onclick="answerMM('many')">
+        MANY<br><span style="font-size:.7rem;opacity:.75;">countable</span>
+      </button>
+      <button class="mm-btn mm-btn-alot" id="mm-btn-alot" onclick="answerMM('a lot of')">
+        A LOT OF<br><span style="font-size:.7rem;opacity:.75;">entrambi</span>
+      </button>
+    </div>
+    <div class="feedback-box" id="mm-feedback"></div>
+    <button class="next-btn" id="mm-next" onclick="nextMM()">Continua →</button>
+  </div>
+
+  <!-- ══ MM RESULTS ══ -->
+  <div id="screen-mm-results" class="screen">
+    <div class="results-card">
+      <div class="score-big"  id="mm-final-score"></div>
+      <div class="score-label">risposte corrette</div>
+      <div class="stars"      id="mm-final-stars"></div>
+      <div class="result-msg" id="mm-final-msg"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="goTo('screen-grammar-topics')">Altri giochi</button>
+      <button class="btn-primary"  onclick="restartMM()">Rigioca ↺</button>
+    </div>
+  </div>
+
+  <!-- ══ SOME / ANY / A SCREEN ══ -->
+  <div id="screen-sa" class="screen">
+    <button class="back-btn" onclick="goTo('screen-grammar-topics')">← Menu</button>
+    <div class="quiz-header">
+      <span class="quiz-icon">🔷</span>
+      <span class="quiz-name" id="sa-name">Some / Any / A</span>
+      <div class="score-pill">Punti: <span id="sa-score">0</span></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="sa-bar" style="background:linear-gradient(90deg,var(--purple),var(--coral));"></div></div>
+    <div class="question-counter" id="sa-counter"></div>
+    <div class="cu-sentence"      id="sa-sentence"></div>
+    <div class="question-hint"    id="sa-hint" style="margin-bottom:.75rem;display:none;"></div>
+    <button class="hint-toggle-btn" id="sa-hint-btn" onclick="toggleSAHint()" style="margin-bottom:.75rem;">💡 Mostra suggerimento</button>
+    <div class="sa-btn-row" id="sa-btn-row">
+      <button class="sa-btn sa-btn-some" id="sa-btn-some" onclick="answerSA('some')">
+        SOME<br><span style="font-size:.7rem;opacity:.75;">affermativo</span>
+      </button>
+      <button class="sa-btn sa-btn-any"  id="sa-btn-any"  onclick="answerSA('any')">
+        ANY<br><span style="font-size:.7rem;opacity:.75;">negativo/domanda</span>
+      </button>
+      <button class="sa-btn sa-btn-a"    id="sa-btn-a"    onclick="answerSA('a')">
+        A / AN<br><span style="font-size:.7rem;opacity:.75;">singolare</span>
+      </button>
+    </div>
+    <div class="feedback-box" id="sa-feedback"></div>
+    <button class="next-btn" id="sa-next" onclick="nextSA()">Continua →</button>
+  </div>
+
+  <!-- ══ SA RESULTS ══ -->
+  <div id="screen-sa-results" class="screen">
+    <div class="results-card">
+      <div class="score-big"  id="sa-final-score"></div>
+      <div class="score-label">risposte corrette</div>
+      <div class="stars"      id="sa-final-stars"></div>
+      <div class="result-msg" id="sa-final-msg"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="goTo('screen-grammar-topics')">Altri giochi</button>
+      <button class="btn-primary"  onclick="restartSA()">Rigioca ↺</button>
+    </div>
+  </div>
+
+</div>
+<script>
+/* ── Lampadina suggerimenti ── */
+function toggleHints(chipsId, btnId) {
+  const chips = document.getElementById(chipsId);
+  const btn   = document.getElementById(btnId);
+  const open  = chips.classList.toggle('visible');
+  btn.classList.toggle('active', open);
+  btn.textContent = open ? '💡 Nascondi suggerimenti' : '💡 Mostra suggerimenti';
+}
+function resetHints(chipsId, btnId) {
+  const chips = document.getElementById(chipsId);
+  const btn   = document.getElementById(btnId);
+  if (!chips || !btn) return;
+  chips.classList.remove('visible');
+  btn.classList.remove('active');
+  btn.textContent = '💡 Mostra suggerimenti';
+}
+
+const GAMES = {
+  'present-simple': { icon:'🟢', name:'Present Simple — to be', questions:[
+    {q:"_____ Italian. (I — forma affermativa)",hint:"💡 Prima persona singolare di 'to be'",ans:["i am","i'm","am"],exp:"I am / I'm — prima persona singolare affermativa.",chips:["I am","I is","I are","I'm"]},
+    {q:"You _____ Italian. (forma affermativa)",hint:"💡 Seconda persona di 'to be'",ans:["are","you are","you're"],exp:"You are / You're — seconda persona affermativa.",chips:["are","is","am","be"]},
+    {q:"He _____ Italian. (forma affermativa)",hint:"💡 Terza persona singolare",ans:["is","he is","he's"],exp:"He is / He's — terza persona singolare affermativa.",chips:["is","are","am","he's"]},
+    {q:"I _____ Italian. (forma negativa)",hint:"💡 Not dopo il verbo",ans:["am not","i am not","i'm not"],exp:"I am not / I'm not — forma negativa.",chips:["am not","is not","are not","don't am"]},
+    {q:"They _____ Italian. (forma negativa)",hint:"💡 They → are + not",ans:["are not","aren't","they are not","they aren't"],exp:"They are not / They aren't — forma negativa plurale.",chips:["aren't","isn't","am not","don't are"]},
+    {q:"He _____ Italian. (forma negativa)",hint:"💡 He/she/it → is + not",ans:["is not","isn't","he is not","he isn't"],exp:"He is not / He isn't — terza persona singolare negativa.",chips:["isn't","aren't","am not","not is"]},
+    {q:"_____ I Italian? (forma interrogativa)",hint:"💡 Il verbo va prima del soggetto",ans:["am","am i"],exp:"Am I…? — interrogativa prima persona.",chips:["Am","Are","Is","Do"]},
+    {q:"_____ you/we/they Italian? (forma interrogativa)",hint:"💡 Plurale interrogativo",ans:["are","are you"],exp:"Are you/we/they…? — interrogativa plurale.",chips:["Are","Is","Am","Do"]},
+    {q:"_____ he/she/it Italian? (forma interrogativa)",hint:"💡 Terza persona interrogativa",ans:["is","is he","is she"],exp:"Is he/she/it…? — terza persona interrogativa.",chips:["Is","Are","Am","Does"]},
+    {q:"Risposta breve affermativa: 'Are you Italian?' — 'Yes, _____.'" ,hint:"💡 Yes + soggetto + verbo",ans:["yes i am","i am"],exp:"'Yes, I am.' — risposta breve affermativa con 'to be'.",chips:["Yes I am","Yes I'm","Yes I do","Yes am I"]},
+    {q:"Risposta breve negativa: 'Is he Italian?' — 'No, _____.'" ,hint:"💡 No + soggetto + isn't",ans:["no he isn't","he isn't","no he is not"],exp:"'No, he isn't.' — risposta breve negativa terza persona.",chips:["No he isn't","No he don't","No he is not","No isn't he"]},
+    {q:"There _____ a cat in the garden. (singolare)",hint:"💡 Singolare di 'There is/are'",ans:["is","there is","there's"],exp:"'There is' si usa con soggetti singolari.",chips:["is","are","am","be"]}
+  ]},
+  'present-continuous': { icon:'🔄', name:'Present Continuous', questions:[
+    {q:"I _____ starting. (forma affermativa)",hint:"💡 am/is/are + -ing",ans:["am","i am starting","am starting"],exp:"I am starting — prima persona: am + -ing.",chips:["am","is","are","be"]},
+    {q:"You/we/they _____ starting. (forma affermativa)",hint:"💡 Plurale → are + -ing",ans:["are","are starting"],exp:"You/we/they are starting — plurale: are + -ing.",chips:["are","is","am","be"]},
+    {q:"He/she/it _____ starting. (forma affermativa)",hint:"💡 Terza persona singolare",ans:["is","is starting","he is starting"],exp:"He/she/it is starting — terza persona: is + -ing.",chips:["is","are","am","be"]},
+    {q:"I _____ starting. (forma negativa)",hint:"💡 am not + -ing",ans:["am not","i am not starting","i'm not starting"],exp:"I am not starting / I'm not starting — negativa.",chips:["am not","is not","are not","don't am"]},
+    {q:"You/we/they _____ starting. (forma negativa)",hint:"💡 are not / aren't + -ing",ans:["are not","aren't","are not starting","aren't starting"],exp:"You/we/they are not / aren't starting.",chips:["are not","is not","am not","aren't"]},
+    {q:"He/she/it _____ starting. (forma negativa)",hint:"💡 is not / isn't + -ing",ans:["is not","isn't","is not starting","isn't starting"],exp:"He/she/it is not / isn't starting.",chips:["is not","are not","am not","isn't"]},
+    {q:"_____ I starting? (forma interrogativa)",hint:"💡 Prima persona interrogativa",ans:["am","am i starting"],exp:"Am I starting? — prima persona interrogativa.",chips:["Am","Are","Is","Do"]},
+    {q:"_____ you/we/they starting? (forma interrogativa)",hint:"💡 Plurale interrogativo",ans:["are","are you starting"],exp:"Are you/we/they starting? — interrogativa plurale.",chips:["Are","Is","Am","Do"]},
+    {q:"_____ he/she/it starting? (forma interrogativa)",hint:"💡 Terza persona interrogativa",ans:["is","is he starting"],exp:"Is he/she/it starting? — interrogativa terza persona.",chips:["Is","Are","Am","Does"]},
+    {q:"Risposta breve affermativa: 'Are you starting?' — 'Yes, _____.'" ,hint:"💡 Yes + I + am",ans:["yes i am","i am"],exp:"'Yes, I am.' — risposta breve affermativa.",chips:["Yes I am","Yes I'm","Yes I do","Yes am"]},
+    {q:"Risposta breve negativa: 'Is she starting?' — 'No, _____.'" ,hint:"💡 No + she + isn't",ans:["no she isn't","she isn't","no she is not"],exp:"'No, she isn't.' — risposta breve negativa terza persona.",chips:["No she isn't","No she isn't","No she don't","No isn't she"]},
+    {q:"Completa: 'They _____ (not start) the lesson.' (presente continuato)",hint:"💡 are not/aren't + -ing",ans:["are not starting","aren't starting"],exp:"They are not starting / They aren't starting.",chips:["are not starting","aren't starting","is not starting","not are starting"]}
+  ]},
+  'past-simple': { icon:'⏰', name:'Past Simple', questions:[
+    {q:"She _____ (walk) to school yesterday.",hint:"💡 Affermativo — verbo regolare",ans:["walked"],exp:"walk → walked",chips:["walked","walkes","walkd"]},
+    {q:"They _____ (not watch) TV last night.",hint:"💡 Negativo — usa did not",ans:["didn't watch","did not watch"],exp:"didn't + verbo base → didn't watch",chips:["didn't watch","didn't watched","not watched"]},
+    {q:"_____ you _____ (visit) your grandparents? (2 parole)",hint:"💡 Interrogativo",ans:["did / visit","did/visit","did visit"],exp:"Did + soggetto + verbo base",chips:["did / visit","did / visited","do / visit"]},
+    {q:"He _____ (play) football on Saturday.",hint:"💡 Affermativo — verbo in -y",ans:["played"],exp:"play → played",chips:["played","plaied","play"]},
+    {q:"We _____ (not clean) the house yesterday.",hint:"💡 Negativo",ans:["didn't clean","did not clean"],exp:"didn't + forma base → didn't clean",chips:["didn't clean","didn't cleaned","not cleaned"]},
+    {q:"_____ she _____ (cook) dinner last night? (2 parole)",hint:"💡 Interrogativo",ans:["did / cook","did/cook","did cook"],exp:"Did + she + cook (forma base)",chips:["did / cook","did / cooked","was / cook"]},
+    {q:"I _____ (listen) to music all afternoon.",hint:"💡 Affermativo — verbo regolare",ans:["listened"],exp:"listen → listened",chips:["listened","listenned","listen"]},
+    {q:"They _____ (not arrive) on time.",hint:"💡 Negativo — verbo in -e",ans:["didn't arrive","did not arrive"],exp:"didn't arrive (no -d extra)",chips:["didn't arrive","didn't arrived","not arrive"]},
+    {q:"_____ he _____ (work) late yesterday? (2 parole)",hint:"💡 Interrogativo",ans:["did / work","did/work","did work"],exp:"Did he work? — base form dopo did",chips:["did / work","did / worked","was / work"]},
+    {q:"My mum _____ (bake) a cake for my birthday.",hint:"💡 Affermativo — verbo in -e",ans:["baked"],exp:"bake → baked (solo -d)",chips:["baked","bakeed","bake"]}
+  ], hardQuestions:[
+    {q:"Traduci: 'Lei non finì i compiti ieri sera.'",hint:"",ans:["she didn't finish her homework last night","she didn't finish her homework"],exp:"She didn't finish her homework last night.",chips:[]},
+    {q:"Metti in ordine: yesterday / they / played / tennis",hint:"",ans:["they played tennis yesterday"],exp:"They played tennis yesterday.",chips:[]},
+    {q:"Scrivi la forma negativa: 'He watched TV.' → 'He _____ TV.'",hint:"",ans:["didn't watch","did not watch"],exp:"He didn't watch TV.",chips:[]},
+    {q:"Forma interrogativa di: 'She worked hard.' → '_____ she _____ hard?'",hint:"",ans:["did she work","did / work"],exp:"Did she work hard?",chips:[]},
+    {q:"Traduci: 'Io studiai inglese tre anni fa.'",hint:"",ans:["i studied english three years ago"],exp:"I studied English three years ago.",chips:[]},
+    {q:"Quale forma è SBAGLIATA? A) She danced  B) He plaied  C) They walked",hint:"",ans:["b","he plaied","b) he plaied"],exp:"'He plaied' è sbagliato — play termina in consonante+y → played.",chips:[]},
+    {q:"Completa: 'Last Monday, we _____ (not stop) at the cafe.'",hint:"",ans:["didn't stop","did not stop"],exp:"didn't stop — forma negativa Past Simple.",chips:[]},
+    {q:"Traduci: 'Quando arrivarono?' (past simple interrogativo)",hint:"",ans:["when did they arrive?","when did they arrive"],exp:"When did they arrive?",chips:[]},
+    {q:"Completa con la forma corretta: 'I _____ (try) to call you yesterday.'",hint:"",ans:["tried"],exp:"try → tried (y dopo consonante → ied).",chips:[]},
+    {q:"Correggi l'errore: 'Did she danced at the party?'",hint:"",ans:["did she dance","did she dance at the party"],exp:"Did she dance? — dopo 'did' si usa la base form, non il past.",chips:[]}
+  ]},
+  'modals': { icon:'⚖️', name:"Must / Mustn't / Have to", questions:[
+    {q:"You _____ smoke in the hospital. It's forbidden.",hint:"💡 Divieto assoluto",ans:["mustn't","must not","mustnt"],exp:"mustn't = divieto",chips:["mustn't","must","have to","don't have to"]},
+    {q:"I _____ wear a uniform at work. It's the company rule.",hint:"💡 Obbligo esterno",ans:["have to"],exp:"have to = obbligo da regola esterna",chips:["have to","must","mustn't","don't have to"]},
+    {q:"You _____ study hard to pass the exam. (personal advice)",hint:"💡 Consiglio personale forte",ans:["must"],exp:"must = obbligo/consiglio personale",chips:["must","have to","mustn't","don't have to"]},
+    {q:"It's Sunday — you _____ go to work today.",hint:"💡 Non è necessario",ans:["don't have to"],exp:"don't have to = non è necessario",chips:["don't have to","mustn't","must","have to"]},
+    {q:"You _____ touch that wire — it's dangerous!",hint:"💡 Divieto per sicurezza",ans:["mustn't","must not","mustnt"],exp:"mustn't = vietato",chips:["mustn't","must","have to","don't have to"]},
+    {q:"She _____ take medicine every day. Doctor's orders.",hint:"💡 Obbligo esterno — 3ª persona",ans:["has to"],exp:"has to (3ª persona) = obbligo esterno",chips:["has to","must","mustn't","doesn't have to"]},
+    {q:"This is a library — you _____ be quiet.",hint:"💡 Regola del posto",ans:["must"],exp:"must = regola in contesto specifico",chips:["must","have to","mustn't","don't have to"]},
+    {q:"Entry is free — you _____ pay.",hint:"💡 Non è necessario",ans:["don't have to"],exp:"don't have to = nessun obbligo",chips:["don't have to","mustn't","must","have to"]},
+    {q:"Children _____ play near the road.",hint:"💡 Divieto per sicurezza",ans:["mustn't","must not","mustnt"],exp:"mustn't = pericoloso e vietato",chips:["mustn't","must","have to","don't have to"]},
+    {q:"To drive a car in the UK you _____ have a licence.",hint:"💡 Obbligo legale",ans:["have to"],exp:"have to = obbligo di legge",chips:["have to","must","mustn't","don't have to"]}
+  ]},
+  'countable': { icon:'🔢', name:'Countable & Uncountable', type:'cu-buttons', questions:[
+    {sentence:"I drink a lot of {milk} every morning.",      word:"milk",        ans:"U", exp:"'Milk' è uncountable — non si può contare in unità separate."},
+    {sentence:"She ate a {banana} for breakfast.",           word:"banana",      ans:"C", exp:"'Banana' è countable — ha il plurale: bananas."},
+    {sentence:"He gave me some useful {information}.",       word:"information", ans:"U", exp:"'Information' è uncountable — si usa 'some information', mai 'an information'."},
+    {sentence:"I made a big {mistake} in my test.",          word:"mistake",     ans:"C", exp:"'Mistake' è countable — ha il plurale: mistakes."},
+    {sentence:"My {luggage} is too heavy for the plane.",    word:"luggage",     ans:"U", exp:"'Luggage' è uncountable — si dice 'a piece of luggage', non 'a luggage'."},
+    {sentence:"Can I give you some {advice}?",               word:"advice",      ans:"U", exp:"'Advice' è uncountable — si usa 'some advice', mai 'an advice'."},
+    {sentence:"She had a brilliant {invention} last year.",  word:"invention",   ans:"C", exp:"'Invention' è countable — ha il plurale: inventions."},
+    {sentence:"The {furniture} in this room is very old.",   word:"furniture",   ans:"U", exp:"'Furniture' è uncountable — si dice 'a piece of furniture'."},
+    {sentence:"There is no {butter} left in the fridge.",    word:"butter",      ans:"U", exp:"'Butter' è uncountable — non si può contare direttamente."},
+    {sentence:"We need three {chairs} for the table.",       word:"chairs",      ans:"C", exp:"'Chair' è countable — ha il plurale: chairs."},
+    {sentence:"He doesn't have much {money} in his wallet.", word:"money",       ans:"U", exp:"'Money' è uncountable — si usa 'some money', mai 'a money'."},
+    {sentence:"There was a lot of {traffic} on the road.",   word:"traffic",     ans:"U", exp:"'Traffic' è uncountable — non ha un plurale."},
+    {sentence:"I bought two {books} at the market.",         word:"books",       ans:"C", exp:"'Book' è countable — ha il plurale: books."},
+    {sentence:"She has long {hair} and blue eyes.",          word:"hair",        ans:"U", exp:"'Hair' (nel senso di capelli in generale) è uncountable."},
+    {sentence:"He has a lot of {experience} in teaching.",   word:"experience",  ans:"U", exp:"'Experience' (nel senso di esperienza) è uncountable."}
+  ]},
+  'much-many': { icon:'📊', name:'Much / Many / A lot of', type:'mm-buttons', questions:[
+    {sentence:"How _____ milk do we have?",         hint:"💡 Milk è uncountable → domanda",          ans:"much",    exp:"'Much' si usa con uncountable in domande e negazioni."},
+    {sentence:"How _____ students are in the class?",hint:"💡 Students è countable → domanda",        ans:"many",    exp:"'Many' si usa con countable in domande e negazioni."},
+    {sentence:"She has _____ friends in the city.",  hint:"💡 Frase affermativa",                     ans:"a lot of",exp:"'A lot of' si usa in frasi affermative con countable e uncountable."},
+    {sentence:"There isn't _____ sugar left.",       hint:"💡 Negativo — sugar è uncountable",        ans:"much",    exp:"'Much' in frasi negative con uncountable."},
+    {sentence:"We don't have _____ chairs.",         hint:"💡 Negativo — chairs è countable",         ans:"many",    exp:"'Many' in frasi negative con countable."},
+    {sentence:"There are _____ people at the concert!", hint:"💡 Affermativo — people è countable",   ans:"a lot of",exp:"'A lot of' in frasi affermative (anche 'lots of')."},
+    {sentence:"Did you spend _____ money?",          hint:"💡 Domanda — money è uncountable",         ans:"much",    exp:"'Much' nelle domande con uncountable."},
+    {sentence:"Are there _____ eggs in the fridge?", hint:"💡 Domanda — eggs è countable",            ans:"many",    exp:"'Many' nelle domande con countable."},
+    {sentence:"I didn't drink _____ water today.",   hint:"💡 Negativo — water è uncountable",        ans:"much",    exp:"'Much' in frasi negative con uncountable."},
+    {sentence:"She has _____ experience in teaching.",hint:"💡 Affermativo — experience è uncountable",ans:"a lot of",exp:"'A lot of' in frasi affermative (più naturale di 'much')."},
+    {sentence:"He doesn't eat _____ vegetables.",    hint:"💡 Negativo — vegetables è countable",     ans:"many",    exp:"'Many' in frasi negative con countable."},
+    {sentence:"We need _____ time to finish this.",  hint:"💡 Time qui è uncountable",                ans:"a lot of",exp:"'A lot of' si usa in affermativo con uncountable."}
+  ]},
+  'some-any': { icon:'🔷', name:'Some / Any / A', type:'sa-buttons', questions:[
+    {sentence:"I'd like _____ water, please.",          hint:"💡 Frase affermativa — richiesta",                   ans:"some", exp:"'Some' si usa in frasi affermative e offerte/richieste."},
+    {sentence:"There isn't _____ milk in the fridge.",  hint:"💡 Frase negativa — milk è uncountable",             ans:"any",  exp:"'Any' si usa in frasi negative."},
+    {sentence:"Have you got _____ brothers or sisters?",hint:"💡 Domanda — countable plurale",                     ans:"any",  exp:"'Any' si usa nelle domande."},
+    {sentence:"She has _____ friends in London.",       hint:"💡 Frase affermativa",                               ans:"some", exp:"'Some' si usa in frasi affermative con plurali."},
+    {sentence:"Is there _____ sugar in the bowl?",      hint:"💡 Domanda — uncountable",                           ans:"any",  exp:"'Any' si usa nelle domande (anche con uncountable)."},
+    {sentence:"I need _____ new pen for school.",       hint:"💡 Singolare — countable",                           ans:"a",    exp:"'A' si usa con sostantivi countable singolari (consonante)."},
+    {sentence:"We didn't buy _____ bread.",             hint:"💡 Negativo — uncountable",                          ans:"any",  exp:"'Any' si usa in frasi negative con uncountable."},
+    {sentence:"Could I have _____ more coffee?",        hint:"💡 Offerta / richiesta cortese",                     ans:"some", exp:"'Some' si usa nelle offerte e richieste cortesi."},
+    {sentence:"There's _____ orange on the table.",     hint:"💡 Singolare — countable, inizia con vocale",        ans:"an",   exp:"'An' si usa con countable singolari che iniziano con vocale."},
+    {sentence:"They don't have _____ money left.",      hint:"💡 Negativo — uncountable",                          ans:"any",  exp:"'Any' si usa in frasi negative."},
+    {sentence:"I saw _____ interesting film last night.",hint:"💡 Singolare — countable",                          ans:"an",   exp:"'An' prima di parola che inizia con suono vocalico."},
+    {sentence:"Would you like _____ tea?",              hint:"💡 Offerta",                                         ans:"some", exp:"'Some' si usa nelle offerte."}
+  ], hardQuestions:[
+    {q:"Spiega la differenza tra 'some' e 'any'. Quando si usa 'any'?",
+     hint:"",ans:["any in negative sentences and questions","in negative and interrogative","negative and questions"],
+     exp:"'Any' si usa in frasi negative (I haven't got any) e interrogative (Have you got any?)."},
+    {q:"Completa: 'I haven't got _____ idea.' (some/any/a)",
+     hint:"",ans:["any"],exp:"'Any' in frasi negative: I haven't got any idea."},
+    {q:"Traduci: 'Vuoi del tè?' (offerta cortese)",
+     hint:"",ans:["would you like some tea?","do you want some tea?","would you like some tea"],
+     exp:"'Would you like some tea?' — some nelle offerte, anche se è una domanda."},
+    {q:"'There are _____ students in the classroom.' (affermativo) — some/any/a?",
+     hint:"",ans:["some"],exp:"'Some' nelle frasi affermative con plurali countable."},
+    {q:"Correggi: 'I need a informations about the trip.'",
+     hint:"",ans:["i need some information about the trip","some information"],
+     exp:"'Information' è uncountable → some information (non 'a')."},
+    {q:"Quando si usa 'a' invece di 'an'? Fai un esempio.",
+     hint:"",ans:["before a consonant sound","before consonant","a book","a cat","a dog"],
+     exp:"'A' davanti a suono consonantico (a book), 'an' davanti a suono vocalico (an apple)."},
+    {q:"Completa: 'Can I have _____ apple?' (a/an/some)",
+     hint:"",ans:["an"],exp:"'An' perché 'apple' inizia con suono vocalico."},
+    {q:"Traduci: 'Non c'è nessun pane rimasto.'",
+     hint:"",ans:["there isn't any bread left","there is no bread left","there's no bread left"],
+     exp:"There isn't any bread left. — 'any' in frasi negative con uncountable."},
+    {q:"Completa: 'Would you like _____ biscuits?' — Perché si usa some?",
+     hint:"",ans:["some","some because it's an offer","some offer"],
+     exp:"'Some' nelle offerte, anche se è una domanda. Es: Would you like some biscuits?"},
+    {q:"'I bought _____ eggs and _____ milk.' Completa (2 risposte).",
+     hint:"",ans:["some eggs and some milk","some / some","some and some"],
+     exp:"Some eggs (affermativo plurale) e some milk (affermativo uncountable)."}
+  ]},
+  'how-often': { icon:'🔁', name:'How Often…? Frequency', questions:[
+    {q:"Quale parola interrogativa si usa per chiedere la frequenza?",
+     hint:"💡 Significa 'Quanto spesso?'",
+     ans:["how often","how often?"],
+     exp:"'How often…?' è la parola interrogativa per chiedere la frequenza di un'azione.",
+     chips:["How often","How much","How many","How long"]},
+    {q:"Traduci in inglese: 'ogni mattina'",
+     hint:"💡 Ogni = every",
+     ans:["every morning"],
+     exp:"'Every morning' = ogni mattina. Si usa 'every' + giorno/periodo.",
+     chips:["every morning","every day","once a day","each morning"]},
+    {q:"Traduci in inglese: 'ogni giorno'",
+     hint:"💡 Ogni = every",
+     ans:["every day"],
+     exp:"'Every day' = ogni giorno.",
+     chips:["every day","all day","once a day","each day"]},
+    {q:"Traduci in inglese: 'ogni mese'",
+     hint:"💡 Mese = month",
+     ans:["every month"],
+     exp:"'Every month' = ogni mese.",
+     chips:["every month","once a month","each month","every week"]},
+    {q:"Traduci in inglese: 'una volta al giorno'",
+     hint:"💡 Once = una volta",
+     ans:["once a day"],
+     exp:"'Once a day' = una volta al giorno. Once / twice / three times + a + periodo.",
+     chips:["once a day","one time a day","once the day","one a day"]},
+    {q:"Traduci in inglese: 'una volta alla settimana'",
+     hint:"💡 Week = settimana",
+     ans:["once a week"],
+     exp:"'Once a week' = una volta alla settimana.",
+     chips:["once a week","once the week","one time a week","once weekly"]},
+    {q:"Traduci in inglese: 'una volta al mese'",
+     hint:"💡 Month = mese",
+     ans:["once a month"],
+     exp:"'Once a month' = una volta al mese.",
+     chips:["once a month","one a month","once the month","once monthly"]},
+    {q:"Traduci in inglese: 'due volte al giorno'",
+     hint:"💡 Due volte = twice",
+     ans:["twice a day"],
+     exp:"'Twice a day' = due volte al giorno. 'Twice' si usa per 'due volte'.",
+     chips:["twice a day","two times a day","twice daily","two a day"]},
+    {q:"Traduci in inglese: 'tre volte alla settimana'",
+     hint:"💡 Tre volte = three times",
+     ans:["three times a week"],
+     exp:"'Three times a week' = tre volte alla settimana. Da 'three' in poi si usa 'times'.",
+     chips:["three times a week","three a week","thrice a week","3 times weekly"]},
+    {q:"Completa la frase: 'I go to the gym _____ a week.' (due volte)",
+     hint:"💡 Due volte = ?",
+     ans:["twice"],
+     exp:"'Twice a week' = due volte alla settimana. 'Once' (1x), 'twice' (2x), 'three times' (3x)…",
+     chips:["twice","two times","double","two"]}
+  ]}
+};
+
+const MATCH_SETS = {
+  physical: { icon:'👤', name:'Physical Description', rounds:[
+    { label:'Corporatura & età', pairs:[{en:'average weight',it:'di peso medio'},{en:'overweight',it:'sovrappeso'},{en:'slim',it:'snello / magro'},{en:'middle-aged',it:'di mezza età'},{en:'old',it:'vecchio'},{en:'young',it:'giovane'}]},
+    { label:'Viso & caratteristiche', pairs:[{en:'long face',it:'faccia lunga'},{en:'oval face',it:'faccia ovale'},{en:'round face',it:'faccia tonda'},{en:'freckles',it:'lentiggini'},{en:'beard',it:'barba'},{en:'moustache',it:'baffi'}]},
+    { label:'Altezza, colori & accessori', pairs:[{en:'tall',it:'alto'},{en:'short',it:'basso / corto'},{en:'blue',it:'blu'},{en:'brown',it:'marrone'},{en:'green',it:'verde'},{en:'glasses',it:'occhiali'}]},
+    { label:'Dettagli extra', pairs:[{en:'braces',it:'apparecchio ortodontico'},{en:'eye',it:'occhio'},{en:'spiky hair',it:'acconciatura da punk'},{en:'scar',it:'cicatrice'},{en:'tattoo',it:'tatuaggio'},{en:'hair',it:'capelli'}]}
+  ]},
+  hair: { icon:'💇', name:'Hair', rounds:[
+    { label:'Colori & texture', pairs:[{en:'bald',it:'calvo'},{en:'black',it:'nero'},{en:'blonde',it:'biondo'},{en:'grey',it:'grigio'},{en:'red',it:'rosso'},{en:'wavy',it:'mosso'}]},
+    { label:'Lunghezza & stile', pairs:[{en:'Afro',it:'pettinatura afro'},{en:'bob',it:'caschetto'},{en:'curly',it:'riccioluto'},{en:'straight',it:'liscio'},{en:'long',it:'lungo'},{en:'short',it:'corto'}]},
+    { label:'Acconciature speciali', pairs:[{en:'dreadlocks',it:'rasta / dreadlocks'},{en:'fringe',it:'frangia'},{en:'Mohican',it:'taglio alla moicana'},{en:'plaits',it:'trecce'},{en:'pony tail',it:'coda di cavallo'},{en:'shoulder-length',it:'fino alle spalle'}]}
+  ]},
+  appearance: { icon:'✨', name:'Appearance', rounds:[
+    { label:'Aggettivi positivi', pairs:[{en:'beautiful',it:'bello'},{en:'fashionable',it:'alla moda'},{en:'handsome',it:'bellissimo'},{en:'pretty',it:'carino'},{en:'smart',it:'elegante'},{en:'well-dressed',it:'ben vestito'}]},
+    { label:'Aggettivi misti', pairs:[{en:'scruffy',it:'sciatto / trasandato'},{en:'trendy',it:'di tendenza'},{en:'good-looking',it:"di bell'aspetto"},{en:'elegant',it:'elegante'},{en:'scar',it:'cicatrice'},{en:'tattoo',it:'tatuaggio'}]}
+  ]},
+  places: { icon:'🏙️', name:'Places in Town', rounds:[
+    { label:'Negozi & servizi', pairs:[{en:"baker's",it:'panetteria'},{en:'bank',it:'banca'},{en:'bookshop',it:'libreria'},{en:"chemist's",it:'farmacia'},{en:'clothes shop',it:'negozio di abbigliamento'},{en:"florist's",it:'fioraio'}]},
+    { label:'Negozi & mercati', pairs:[{en:'café',it:'bar / caffetteria'},{en:'church',it:'chiesa'},{en:"greengrocer's",it:'negozio di frutta e verdura'},{en:"hairdresser's",it:'parrucchiere'},{en:'market',it:'mercato'},{en:'supermarket',it:'supermercato'}]},
+    { label:'Luoghi pubblici', pairs:[{en:'hospital',it:'ospedale'},{en:'library',it:'biblioteca'},{en:'monument',it:'monumento'},{en:'museum',it:'museo'},{en:'park',it:'parco'},{en:'sports centre',it:'centro sportivo'}]},
+    { label:'Trasporti & strade', pairs:[{en:'bridge',it:'ponte'},{en:'bus stop',it:"fermata dell'autobus"},{en:'car park',it:'parcheggio'},{en:'junction',it:'bivio / incrocio'},{en:'pavement',it:'marciapiede'},{en:'petrol station',it:'stazione di servizio'}]},
+    { label:'Servizi & segnali', pairs:[{en:'police station',it:'commissariato di polizia'},{en:'post office',it:'ufficio postale'},{en:'postbox',it:'buca delle lettere'},{en:'roundabout',it:'rotonda'},{en:'signpost',it:'cartello stradale'},{en:'square',it:'piazza'}]},
+    { label:'Trasporti & informazioni', pairs:[{en:"newsagent's",it:'edicola'},{en:'traffic lights',it:'semaforo'},{en:'train station',it:'stazione ferroviaria'},{en:'tourist information',it:'informazioni turistiche'},{en:'tunnel',it:'galleria'},{en:'zebra crossing',it:'strisce pedonali'}]}
+  ]},
+  prepositions: { icon:'🧭', name:'Prepositions of Movement', rounds:[
+    { label:'Preposizioni di movimento', pairs:[{en:'across',it:"da una parte all'altra"},{en:'around',it:'intorno a'},{en:'over',it:'su / sopra'},{en:'past',it:'oltre / dopo'},{en:'through',it:'attraverso'},{en:'under',it:'sotto'}]}
+  ]},
+  media: { icon:'🎬', name:'Films & Television', rounds:[
+    { label:'Films — Generi cinematografici', pairs:[
+      {en:'action film',   it:'film d\'azione'},
+      {en:'animation',     it:'animazione / cartone animato'},
+      {en:'comedy',        it:'commedia'},
+      {en:'fantasy film',  it:'film fantasy'},
+      {en:'horror film',   it:'film dell\'orrore'},
+      {en:'love story',    it:'storia d\'amore'}
+    ]},
+    { label:'Films & Television — Generi misti', pairs:[
+      {en:'musical',       it:'musical'},
+      {en:'rom-com',       it:'commedia romantica'},
+      {en:'sci-fi film',   it:'film di fantascienza'},
+      {en:'cartoon',       it:'cartone animato'},
+      {en:'documentary',   it:'documentario'},
+      {en:'soap opera',    it:'soap opera / telenovela'}
+    ]},
+    { label:'Television — Programmi TV', pairs:[
+      {en:'chat show',         it:'talk show'},
+      {en:'historical drama',  it:'serie televisiva storica'},
+      {en:'music programme',   it:'programma musicale'},
+      {en:'police drama',      it:'serie televisiva poliziesca'},
+      {en:'quiz show',         it:'quiz televisivo'},
+      {en:'reality show',      it:'reality show'}
+    ]},
+    { label:'Television — Altri programmi', pairs:[
+      {en:'sports programme',  it:'programma di sport'},
+      {en:'talent show',       it:'talent show'},
+      {en:'the news',          it:'(ultime) notizie'},
+      {en:'game show',         it:'gioco a premi'},
+      {en:'series',            it:'serie televisiva'},
+      {en:'episode',           it:'episodio / puntata'}
+    ]}
+  ]},
+  food: { icon:'🍎', name:'Food & Quantities', rounds:[
+    { label:'Quantità — Contenitori & misure (1)', pairs:[
+      {en:'a bar of',     it:'una tavoletta di'},
+      {en:'a bottle of',  it:'una bottiglia di'},
+      {en:'a box of',     it:'una scatola di'},
+      {en:'a can of',     it:'un barattolo / una lattina di'},
+      {en:'a carton of',  it:'un cartone / una confezione di'},
+      {en:'a cup of',     it:'una tazza di (caffè)'}
+    ]},
+    { label:'Quantità — Contenitori & misure (2)', pairs:[
+      {en:'a jar of',     it:'un vasetto di'},
+      {en:'a loaf of',    it:'una pagnotta di'},
+      {en:'a packet of',  it:'un pacchetto di (patatine)'},
+      {en:'a piece of',   it:'un pezzo di'},
+      {en:'a slice of',   it:'una fetta di'},
+      {en:'a tin of',     it:'una lattina di albicocche'}
+    ]},
+    { label:'Cibo — Frutta & verdura (1)', pairs:[
+      {en:'artichokes',   it:'carciofi'},
+      {en:'asparagus',    it:'asparagi'},
+      {en:'broccoli',     it:'broccoli'},
+      {en:'courgettes',   it:'zucchine'},
+      {en:'lemons',       it:'limoni'},
+      {en:'melons',       it:'meloni'}
+    ]},
+    { label:'Cibo — Frutta & verdura (2)', pairs:[
+      {en:'pineapples',   it:'ananas'},
+      {en:'spinach',      it:'spinaci'},
+      {en:'tomatoes',     it:'pomodori'},
+      {en:'watermelons',  it:'anguria / cocomero'},
+      {en:'apricots',     it:'albicocche'},
+      {en:'peppers',      it:'peperoni'}
+    ]},
+    { label:'Cibo — Ingredienti & condimenti', pairs:[
+      {en:'butter',       it:'burro'},
+      {en:'cheese',       it:'formaggio'},
+      {en:'ham',          it:'prosciutto'},
+      {en:'ketchup',      it:'ketchup'},
+      {en:'mayonnaise',   it:'maionese'},
+      {en:'olive oil',    it:"olio d'oliva"}
+    ]},
+    { label:'Cibo — Altro & spezie', pairs:[
+      {en:'mushrooms',    it:'funghi'},
+      {en:'pepper',       it:'pepe'},
+      {en:'salt',         it:'sale'},
+      {en:'sugar',        it:'zucchero'},
+      {en:'vinegar',      it:'aceto'},
+      {en:'peas',         it:'piselli'}
+    ]}
+  ]},
+  cooking: { icon:'🍳', name:'Cooking Verbs', rounds:[
+    { label:'Verbi di cucina (1)', pairs:[
+      {en:'beat',   it:'battere'},
+      {en:'chop',   it:'tagliare a pezzettini'},
+      {en:'grate',  it:'grattugiare'},
+      {en:'mix',    it:'mescolare'},
+      {en:'peel',   it:'sbucciare / pelare'},
+      {en:'pour',   it:'versare'}
+    ]},
+    { label:'Verbi di cucina (2)', pairs:[
+      {en:'slice',  it:'affettare'},
+      {en:'stir',   it:'mescolare / girare'},
+      {en:'boil',   it:'bollire'},
+      {en:'fry',    it:'friggere'},
+      {en:'bake',   it:'cuocere al forno'},
+      {en:'roast',  it:'arrostire'}
+    ]}
+  ]}
+};
+
+let currentGame=null,currentQIndex=0,grammarScore=0,answered=false;
+function goTo(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+function startGame(key){
+  if(key==='countable'){ startCU(); return; }
+  if(key==='much-many'){ startMM(); return; }
+  if(key==='some-any'){ startSA(); return; }
+  currentGame=key;currentQIndex=0;grammarScore=0;answered=false;
+  goTo('screen-quiz');
+  document.getElementById('quiz-icon').textContent=GAMES[key].icon;
+  document.getElementById('quiz-name').textContent=GAMES[key].name;
+  renderQuestion();
+}
+function norm(s){return s.trim().toLowerCase().replace(/[''`]/g,"'").replace(/\s+/g,' ');}
+function renderQuestion(){
+  const q=GAMES[currentGame].questions[currentQIndex],total=GAMES[currentGame].questions.length;
+  answered=false;
+  document.getElementById('question-counter').textContent='DOMANDA '+(currentQIndex+1)+' DI '+total;
+  document.getElementById('progress-bar').style.width=((currentQIndex/total)*100)+'%';
+  document.getElementById('question-text').textContent=q.q;
+  document.getElementById('question-hint').textContent=q.hint||'';
+  document.getElementById('live-score').textContent=grammarScore;
+  const fb=document.getElementById('feedback-box');fb.style.display='none';fb.className='feedback-box';
+  document.getElementById('next-btn').style.display='none';
+  const inp=document.getElementById('answer-input');inp.value='';inp.className='answer-input';inp.disabled=false;
+  document.getElementById('submit-btn').disabled=false;
+  setTimeout(()=>inp.focus(),50);
+  inp.onkeydown=e=>{if(e.key==='Enter')submitAnswer();};
+  /* reset lampadina */
+  resetHints('hint-chips','hint-toggle-btn');
+  const chips=document.getElementById('hint-chips');chips.innerHTML='';
+  (q.chips||[]).forEach(c=>{const b=document.createElement('button');b.className='hint-chip';b.textContent=c;b.onclick=()=>{if(!answered){inp.value=c;inp.focus();}};chips.appendChild(b);});
+  /* nascondi pulsante lampadina se non ci sono chips */
+  document.getElementById('hint-toggle-btn').style.display=(q.chips&&q.chips.length)?'inline-flex':'none';
+}
+function submitAnswer(){
+  if(answered)return;
+  const inp=document.getElementById('answer-input'),user=norm(inp.value);
+  if(!user){inp.focus();return;}
+  answered=true;
+  const q=GAMES[currentGame].questions[currentQIndex];
+  const ok=q.ans.map(norm).includes(user);
+  if(ok)grammarScore++;
+  document.getElementById('live-score').textContent=grammarScore;
+  inp.disabled=true;inp.className='answer-input '+(ok?'correct':'wrong');
+  document.getElementById('submit-btn').disabled=true;
+  const fb=document.getElementById('feedback-box');
+  fb.innerHTML=ok?'✓ Corretto! '+q.exp:'✗ La risposta corretta è: <strong>'+q.ans[0]+'</strong>. '+q.exp;
+  fb.className='feedback-box '+(ok?'correct':'wrong');fb.style.display='block';
+  document.getElementById('next-btn').style.display='block';
+}
+function nextQuestion(){currentQIndex++;if(currentQIndex>=GAMES[currentGame].questions.length)showResults();else renderQuestion();}
+function showResults(){
+  const total=GAMES[currentGame].questions.length,pct=grammarScore/total;
+  document.getElementById('progress-bar').style.width='100%';
+  document.getElementById('result-score').textContent=grammarScore+'/'+total;
+  let stars='',msg='';
+  if(pct===1){stars='⭐⭐⭐';msg='Perfetto! Sei un vero campione di grammatica inglese!';}
+  else if(pct>=0.7){stars='⭐⭐';msg="Ottimo! Ancora un po' di pratica e ci sei.";}
+  else if(pct>=0.4){stars='⭐';msg='Buon tentativo! Ripassia le regole e riprova.';}
+  else{stars='';msg='Continua a studiare — la pratica porta alla perfezione!';}
+  document.getElementById('result-stars').textContent=stars;document.getElementById('result-msg').textContent=msg;
+  goTo('screen-results');
+}
+function restartGame(){startGame(currentGame);}
+
+let matchKey=null,matchRound=0,matchCorrect=0,matchTotal=0;
+let selectedEn=null,selectedIt=null,matchedPairs=0,pairsInRound=0;
+function startMatch(key){
+  matchKey=key;matchRound=0;matchCorrect=0;
+  const set=MATCH_SETS[key];
+  matchTotal=set.rounds.reduce((a,r)=>a+r.pairs.length,0);
+  document.getElementById('match-icon').textContent=set.icon;
+  document.getElementById('match-name').textContent=set.name;
+  document.getElementById('match-back-btn').onclick=()=>goTo('screen-vocab-topics');
+  document.getElementById('match-restart-btn').onclick=()=>startMatch(key);
+  renderMatchRound();goTo('screen-match');
+}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function renderMatchRound(){
+  const set=MATCH_SETS[matchKey],round=set.rounds[matchRound];
+  pairsInRound=round.pairs.length;matchedPairs=0;selectedEn=null;selectedIt=null;
+  const total=set.rounds.length;
+  document.getElementById('match-round-badge').textContent='Round '+(matchRound+1)+' / '+total;
+  document.getElementById('match-cat-label').textContent=round.label;
+  document.getElementById('match-score').textContent=matchCorrect;
+  document.getElementById('match-progress').style.width=((matchRound/total)*100)+'%';
+  document.getElementById('match-feedback').className='match-feedback';
+  document.getElementById('match-next-btn').style.display='none';
+  const enW=shuffle(round.pairs.map(p=>p.en)),itW=shuffle(round.pairs.map(p=>p.it));
+  const cE=document.getElementById('col-en'),cI=document.getElementById('col-it');
+  cE.innerHTML='';cI.innerHTML='';
+  enW.forEach(w=>cE.appendChild(mkItem(w,'en')));itW.forEach(w=>cI.appendChild(mkItem(w,'it')));
+}
+function mkItem(word,side){const el=document.createElement('div');el.className='match-item';el.textContent=word;el.dataset.word=word;el.dataset.side=side;el.onclick=()=>onMC(el,side);return el;}
+function onMC(el,side){
+  if(el.classList.contains('matched-ok')||el.classList.contains('disabled-item'))return;
+  if(side==='en'){document.querySelectorAll('#col-en .match-item.selected').forEach(e=>e.classList.remove('selected'));if(selectedEn===el){selectedEn=null;return;}el.classList.add('selected');selectedEn=el;}
+  else{document.querySelectorAll('#col-it .match-item.selected').forEach(e=>e.classList.remove('selected'));if(selectedIt===el){selectedIt=null;return;}el.classList.add('selected');selectedIt=el;}
+  if(selectedEn&&selectedIt)checkPair();
+}
+function checkPair(){
+  const eW=selectedEn.dataset.word,iW=selectedIt.dataset.word;
+  const pair=MATCH_SETS[matchKey].rounds[matchRound].pairs.find(p=>p.en===eW);
+  const ok=pair&&pair.it===iW;
+  const fb=document.getElementById('match-feedback');
+  if(ok){
+    selectedEn.classList.remove('selected');selectedEn.classList.add('matched-ok');
+    selectedIt.classList.remove('selected');selectedIt.classList.add('matched-ok');
+    matchCorrect++;matchedPairs++;
+    document.getElementById('match-score').textContent=matchCorrect;
+    fb.textContent='✓ Corretto! "'+eW+'" = "'+iW+'"';fb.className='match-feedback show ok';
+    if(matchedPairs===pairsInRound){setTimeout(()=>{fb.className='match-feedback';if(matchRound+1>=MATCH_SETS[matchKey].rounds.length)showMatchResults();else document.getElementById('match-next-btn').style.display='block';},900);}
+  } else {
+    selectedEn.classList.add('matched-wrong');selectedIt.classList.add('matched-wrong');
+    fb.textContent='✗ Non è la coppia giusta. Riprova!';fb.className='match-feedback show err';
+    setTimeout(()=>{selectedEn.classList.remove('matched-wrong','selected');selectedIt.classList.remove('matched-wrong','selected');fb.className='match-feedback';},900);
+  }
+  selectedEn=null;selectedIt=null;
+}
+function matchNextRound(){matchRound++;renderMatchRound();}
+function showMatchResults(){
+  const pct=matchCorrect/matchTotal;
+  document.getElementById('match-progress').style.width='100%';
+  document.getElementById('match-final-score').textContent=matchCorrect+'/'+matchTotal;
+  document.getElementById('match-final-label').textContent='coppie collegate correttamente';
+  let stars='',msg='';
+  if(pct===1){stars='⭐⭐⭐';msg='Perfetto! Conosci tutti i termini a memoria!';}
+  else if(pct>=0.7){stars='⭐⭐';msg='Ottimo! Qualche parola ancora da ripassare.';}
+  else if(pct>=0.4){stars='⭐';msg='Buon lavoro! Ripassia il vocabolario e riprova.';}
+  else{stars='';msg='Continua a esercitarti — il vocabolario si impara con la pratica!';}
+  document.getElementById('match-final-stars').textContent=stars;document.getElementById('match-final-msg').textContent=msg;
+  goTo('screen-match-results');
+}
+
+/* ═══════════════════════════════════
+   IRREGULAR VERBS — COMPLETA LE TRE FORME
+═══════════════════════════════════ */
+
+/* 83 verbi dalla lista */
+const IRR_VERBS = [
+  {base:'be',        past:'was/were',    pp:'been',        it:'essere'},
+  {base:'become',    past:'became',      pp:'become',      it:'diventare'},
+  {base:'begin',     past:'began',       pp:'begun',       it:'iniziare'},
+  {base:'bite',      past:'bit',         pp:'bitten',      it:'mordere'},
+  {base:'blow',      past:'blew',        pp:'blown',       it:'soffiare'},
+  {base:'break',     past:'broke',       pp:'broken',      it:'rompere'},
+  {base:'bring',     past:'brought',     pp:'brought',     it:'portare'},
+  {base:'build',     past:'built',       pp:'built',       it:'costruire'},
+  {base:'burn',      past:'burnt',       pp:'burnt',       it:'bruciare'},
+  {base:'buy',       past:'bought',      pp:'bought',      it:'comprare'},
+  {base:'catch',     past:'caught',      pp:'caught',      it:'prendere / acchiappare'},
+  {base:'choose',    past:'chose',       pp:'chosen',      it:'scegliere'},
+  {base:'come',      past:'came',        pp:'come',        it:'venire'},
+  {base:'cost',      past:'cost',        pp:'cost',        it:'costare'},
+  {base:'cut',       past:'cut',         pp:'cut',         it:'tagliare'},
+  {base:'do',        past:'did',         pp:'done',        it:'fare'},
+  {base:'draw',      past:'drew',        pp:'drawn',       it:'disegnare'},
+  {base:'drink',     past:'drank',       pp:'drunk',       it:'bere'},
+  {base:'drive',     past:'drove',       pp:'driven',      it:'guidare'},
+  {base:'eat',       past:'ate',         pp:'eaten',       it:'mangiare'},
+  {base:'fall',      past:'fell',        pp:'fallen',      it:'cadere'},
+  {base:'feed',      past:'fed',         pp:'fed',         it:'nutrire'},
+  {base:'feel',      past:'felt',        pp:'felt',        it:'sentire / provare'},
+  {base:'fight',     past:'fought',      pp:'fought',      it:'combattere'},
+  {base:'find',      past:'found',       pp:'found',       it:'trovare'},
+  {base:'fly',       past:'flew',        pp:'flown',       it:'volare'},
+  {base:'forget',    past:'forgot',      pp:'forgotten',   it:'dimenticare'},
+  {base:'forgive',   past:'forgave',     pp:'forgiven',    it:'perdonare'},
+  {base:'get',       past:'got',         pp:'got',         it:'ottenere / ricevere'},
+  {base:'give',      past:'gave',        pp:'given',       it:'dare'},
+  {base:'go',        past:'went',        pp:'gone',        it:'andare'},
+  {base:'grow',      past:'grew',        pp:'grown',       it:'crescere'},
+  {base:'have',      past:'had',         pp:'had',         it:'avere'},
+  {base:'hear',      past:'heard',       pp:'heard',       it:'sentire / udire'},
+  {base:'hit',       past:'hit',         pp:'hit',         it:'colpire'},
+  {base:'hold',      past:'held',        pp:'held',        it:'tenere'},
+  {base:'hurt',      past:'hurt',        pp:'hurt',        it:'fare male / ferire'},
+  {base:'keep',      past:'kept',        pp:'kept',        it:'tenere / mantenere'},
+  {base:'know',      past:'knew',        pp:'known',       it:'sapere / conoscere'},
+  {base:'learn',     past:'learnt',      pp:'learnt',      it:'imparare'},
+  {base:'leave',     past:'left',        pp:'left',        it:'lasciare / partire'},
+  {base:'let',       past:'let',         pp:'let',         it:'lasciare / permettere'},
+  {base:'lose',      past:'lost',        pp:'lost',        it:'perdere'},
+  {base:'make',      past:'made',        pp:'made',        it:'fare / creare'},
+  {base:'mean',      past:'meant',       pp:'meant',       it:'significare'},
+  {base:'meet',      past:'met',         pp:'met',         it:'incontrare'},
+  {base:'pay',       past:'paid',        pp:'paid',        it:'pagare'},
+  {base:'put',       past:'put',         pp:'put',         it:'mettere'},
+  {base:'read',      past:'read',        pp:'read',        it:'leggere'},
+  {base:'ride',      past:'rode',        pp:'ridden',      it:'cavalcare / andare in bici'},
+  {base:'ring',      past:'rang',        pp:'rung',        it:'suonare / squillare'},
+  {base:'run',       past:'ran',         pp:'run',         it:'correre'},
+  {base:'say',       past:'said',        pp:'said',        it:'dire'},
+  {base:'see',       past:'saw',         pp:'seen',        it:'vedere'},
+  {base:'sell',      past:'sold',        pp:'sold',        it:'vendere'},
+  {base:'send',      past:'sent',        pp:'sent',        it:'mandare / inviare'},
+  {base:'set',       past:'set',         pp:'set',         it:'impostare / fissare'},
+  {base:'shine',     past:'shone',       pp:'shone',       it:'brillare / splendere'},
+  {base:'show',      past:'showed',      pp:'shown',       it:'mostrare'},
+  {base:'shut',      past:'shut',        pp:'shut',        it:'chiudere'},
+  {base:'sing',      past:'sang',        pp:'sung',        it:'cantare'},
+  {base:'sit',       past:'sat',         pp:'sat',         it:'sedere'},
+  {base:'sleep',     past:'slept',       pp:'slept',       it:'dormire'},
+  {base:'smell',     past:'smelt',       pp:'smelt',       it:'annusare / odorare'},
+  {base:'speak',     past:'spoke',       pp:'spoken',      it:'parlare'},
+  {base:'spell',     past:'spelt',       pp:'spelt',       it:'sillabare'},
+  {base:'spend',     past:'spent',       pp:'spent',       it:'spendere / trascorrere'},
+  {base:'spin',      past:'spun',        pp:'spun',        it:'girare / filare'},
+  {base:'spread',    past:'spread',      pp:'spread',      it:'diffondere / spalmare'},
+  {base:'stand',     past:'stood',       pp:'stood',       it:'stare in piedi'},
+  {base:'steal',     past:'stole',       pp:'stolen',      it:'rubare'},
+  {base:'swim',      past:'swam',        pp:'swum',        it:'nuotare'},
+  {base:'take',      past:'took',        pp:'taken',       it:'prendere / portare'},
+  {base:'teach',     past:'taught',      pp:'taught',      it:'insegnare'},
+  {base:'tell',      past:'told',        pp:'told',        it:'raccontare / dire'},
+  {base:'think',     past:'thought',     pp:'thought',     it:'pensare'},
+  {base:'throw',     past:'threw',       pp:'thrown',      it:'lanciare'},
+  {base:'understand',past:'understood',  pp:'understood',  it:'capire'},
+  {base:'wake',      past:'woke',        pp:'woken',       it:'svegliarsi'},
+  {base:'wear',      past:'wore',        pp:'worn',        it:'indossare'},
+  {base:'win',       past:'won',         pp:'won',         it:'vincere'},
+  {base:'write',     past:'wrote',       pp:'written',     it:'scrivere'}
+];
+
+/* stato gioco */
+let irrMode=null, irrVerbs=[], irrIdx=0, irrScore=0, irrTotal=0, irrAnswered=false;
+
+const IRR_LABELS = { base:'Infinitive', past:'Past Simple', pp:'Past Participle', it:'🇮🇹 Italiano' };
+const IRR_COLORS = { base:'#185FA5', past:'#1D9E75', pp:'#534AB7', it:'#D85A30' };
+const IRR_BG     = { base:'#E6F1FB', past:'#E1F5EE', pp:'#EEEDFE',  it:'#FAECE7' };
+
+function startIrr(mode) {
+  irrMode  = mode;
+  irrIdx   = 0;
+  irrScore = 0;
+  irrAnswered = false;
+  const picked = shuffle([...IRR_VERBS]).slice(0, 15);
+  const fields = ['base','past','pp'];
+  irrVerbs = picked.map(v => {
+    const given = mode === 'random' ? fields[Math.floor(Math.random()*3)] : mode;
+    return { ...v, given };
+  });
+  irrTotal = irrVerbs.length;
+  document.getElementById('irr-mode-name').textContent =
+    mode === 'random' ? 'Modalità Mista' :
+    mode === 'base'   ? "Dall'Infinitive" :
+    mode === 'past'   ? 'Dal Past Simple' :
+    mode === 'pp'     ? 'Dal Past Participle' : "Dall'Italiano";
+  document.getElementById('irr-restart-btn').onclick = () => startIrr(mode);
+  renderIrr();
+  goTo('screen-irr');
+}
+
+function renderIrr() {
+  const v     = irrVerbs[irrIdx];
+  const given = v.given;
+  irrAnswered = false;
+
+  document.getElementById('irr-counter').textContent = `VERBO ${irrIdx+1} DI ${irrTotal}`;
+  document.getElementById('irr-bar').style.width = `${(irrIdx/irrTotal)*100}%`;
+  document.getElementById('irr-score').textContent = irrScore;
+
+  /* card della forma data */
+  const col = IRR_COLORS[given], bg = IRR_BG[given];
+  const givenBox = document.getElementById('irr-given-box');
+  givenBox.style.background = bg;
+  givenBox.style.borderColor = col;
+  document.getElementById('irr-given-label').style.color = col;
+  document.getElementById('irr-given-label').textContent = IRR_LABELS[given];
+  document.getElementById('irr-given-word').style.color  = col;
+  document.getElementById('irr-given-word').textContent  = v[given];
+
+  /* reset */
+  const fb = document.getElementById('irr-feedback');
+  fb.style.display = 'none'; fb.className = 'feedback-box';
+  document.getElementById('irr-submit').style.display = 'block';
+  document.getElementById('irr-submit').disabled = false;
+  document.getElementById('irr-next').style.display = 'none';
+
+  /* campi da compilare: se modalità 'it' → tutte e tre le forme inglesi */
+  const toFill = given === 'it'
+    ? ['base', 'past', 'pp']
+    : ['base','past','pp'].filter(f => f !== given);
+
+  const container = document.getElementById('irr-fields');
+  container.innerHTML = '';
+
+  toFill.forEach((field, i) => {
+    const label = document.createElement('div');
+    label.style.cssText = 'font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:4px;';
+    label.textContent = IRR_LABELS[field];
+
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'answer-input';
+    inp.id = `irr-inp-${field}`;
+    inp.placeholder = `Scrivi ${IRR_LABELS[field]}…`;
+    inp.autocomplete = 'off'; inp.autocorrect = 'off';
+    inp.autocapitalize = 'off'; inp.spellcheck = false;
+    inp.onkeydown = e => { if(e.key==='Enter') submitIrr(); };
+
+    const wrap = document.createElement('div');
+    wrap.appendChild(label);
+    wrap.appendChild(inp);
+    container.appendChild(wrap);
+
+    if(i === 0) setTimeout(() => inp.focus(), 50);
+  });
+}
+
+function submitIrr() {
+  if(irrAnswered) return;
+  const v     = irrVerbs[irrIdx];
+  const given = v.given;
+  const toFill = given === 'it'
+    ? ['base', 'past', 'pp']
+    : ['base','past','pp'].filter(f => f !== given);
+
+  let allCorrect = true;
+  const results = [];
+
+  toFill.forEach(field => {
+    const inp = document.getElementById(`irr-inp-${field}`);
+    if(!inp) return;
+    const user     = norm(inp.value);
+    const accepted = v[field].split('/').map(s => norm(s.trim()));
+    const ok       = accepted.includes(user) || user === norm(v[field]);
+    results.push({ field, ok, correct: v[field] });
+    if(!ok) allCorrect = false;
+    inp.disabled = true;
+    inp.className = 'answer-input ' + (ok ? 'correct' : 'wrong');
+  });
+
+  irrAnswered = true;
+  if(allCorrect) irrScore++;
+  document.getElementById('irr-score').textContent = irrScore;
+  document.getElementById('irr-submit').style.display = 'none';
+
+  const fb = document.getElementById('irr-feedback');
+  if(allCorrect) {
+    fb.textContent = `✓ Perfetto! ${v.base} → ${v.past} → ${v.pp}`;
+    fb.className = 'feedback-box correct';
+  } else {
+    const wrong = results.filter(r=>!r.ok).map(r=>`${IRR_LABELS[r.field]}: <strong>${r.correct}</strong>`).join(' &nbsp;|&nbsp; ');
+    fb.innerHTML = `✗ Risposta completa: ${v.base} → ${v.past} → ${v.pp}<br><small>${wrong}</small>`;
+    fb.className = 'feedback-box wrong';
+  }
+  fb.style.display = 'block';
+  document.getElementById('irr-next').style.display = 'block';
+}
+
+function nextIrr() {
+  irrIdx++;
+  if(irrIdx >= irrTotal) showIrrResults();
+  else renderIrr();
+}
+
+function showIrrResults() {
+  document.getElementById('irr-bar').style.width = '100%';
+  const pct = irrScore / irrTotal;
+  document.getElementById('irr-final-score').textContent = `${irrScore}/${irrTotal}`;
+  document.getElementById('irr-final-label').textContent = 'verbi completati correttamente';
+  let stars='', msg='';
+  if(pct===1)      { stars='⭐⭐⭐'; msg='Perfetto! Hai completato tutte e tre le forme!'; }
+  else if(pct>=0.7){ stars='⭐⭐';  msg='Ottimo! Ancora qualche forma da ripassare.'; }
+  else if(pct>=0.4){ stars='⭐';   msg='Buon tentativo! Ripassia la lista e riprova.'; }
+  else              { stars='';    msg='I verbi irregolari si imparano con la pratica — non arrenderti!'; }
+  document.getElementById('irr-final-stars').textContent = stars;
+  document.getElementById('irr-final-msg').textContent   = msg;
+  goTo('screen-irr-results');
+}/* ═══════════════════════════════════
+   CULTURE DATA  (da riempire con le fonti)
+═══════════════════════════════════ */
+const CULTURE_GAMES = {
+  'england-history':    { icon:'📜', name:'England — History', backTo:'screen-culture-england', questions:[
+    {q:"In which year did Elizabeth I become Queen of England?", hint:"💡 Nel testo: 'Nel 1558…'", ans:["1558"], exp:"Nel 1558 l'Inghilterra diventa regno di Elisabetta I.", chips:["1558","1485","1603","1533"]},
+    {q:"What religion did Elizabeth I impose in England?", hint:"💡 La religione da lei introdotta", ans:["anglican religion","church of england","anglicanism","anglican"], exp:"Elisabetta I impose la religione anglicana, vietando quella cattolica.", chips:["Anglican religion","Catholic religion","Protestant Church","Calvinist Church"]},
+    {q:"Who was Philip II?", hint:"💡 È legato alla regina di Spagna", ans:["king of spain","the king of spain","philip ii of spain"], exp:"Filippo II era il re di Spagna, marito della regina cattolica.", chips:["King of Spain","King of France","King of England","King of Portugal"]},
+    {q:"Which famous writer lived during Elizabeth I's reign?", hint:"💡 Un autore citato nel testo", ans:["shakespeare","william shakespeare"], exp:"Durante il regno di Elisabetta I si sviluppò molto la cultura, con autori come Shakespeare.", chips:["Shakespeare","Bacon","Milton","Chaucer"]},
+    {q:"What developed a lot in England during Elizabeth I's reign?", hint:"💡 Due parole nel testo in corsivo", ans:["culture","la cultura","the culture"], exp:"'Si sviluppa molto la cultura' — il testo lo mette in evidenza.", chips:["Culture","Economy","Army","Navy"]},
+    {q:"What did the English companies trade with?", hint:"💡 Un continente lontano", ans:["america","the americas"], exp:"Nascono compagnie commerciali che commerciano con l'America.", chips:["America","Africa","Asia","India"]},
+    {q:"Who was Mary Stuart?", hint:"💡 Il suo legame con Elisabetta", ans:["cousin","elizabeth's cousin","her cousin"], exp:"Maria Stuarda era cugina di Elisabetta, ed era cattolica.", chips:["Cousin","Sister","Enemy","Friend"]},
+    {q:"Why did Philip II want to attack England?", hint:"💡 Motivo religioso e politico", ans:["to restore catholicism","religion","to make england catholic","because elizabeth was protestant"], exp:"Filippo voleva riportare il cattolicesimo in Inghilterra e vendicarsi di Elisabetta.", chips:["To restore Catholicism","For trade","For land","For revenge"]},
+    {q:"What was the Invincible Armada?", hint:"💡 Una flotta militare spagnola", ans:["a fleet","a spanish fleet","spanish fleet","armada"], exp:"L'Invincibile Armada era una flotta di 140 grandi navi da guerra spagnole.", chips:["A fleet of ships","An army","A castle","A trade company"]},
+    {q:"What happened to the Spanish ships in the English Channel?", hint:"💡 Le navi veloci inglesi…", ans:["they were defeated","defeated","the english defeated them","the english won","sconfitte"], exp:"Le veloci navi inglesi sconfissero le navi spagnole nella Manica.", chips:["They were defeated","They won","They escaped","They surrendered"]}
+  ]},
+  'england-geography':  { icon:'🗺️', name:'England — Geography',   backTo:'screen-culture-england',   questions:[] },
+  'scotland-history':   { icon:'📜', name:'Scotland — History', backTo:'screen-culture-scotland', questions:[
+    {q:"For how many years has Scotland been populated?", hint:"💡 Un numero molto grande", ans:["12000","12,000","12000 years"], exp:"Scotland has been populated for 12,000 years.", chips:["12,000","5,000","8,000","15,000"]},
+    {q:"What did the Romans call the native people of Scotland?", hint:"💡 Un nome latino antico", ans:["caledonians","the caledonians"], exp:"The Romans called the native Scots 'Caledonians'. The name Caledonia is still used for Scotland in poetry.", chips:["Caledonians","Picts","Britons","Saxons"]},
+    {q:"What is a Scottish 'clan'?", hint:"💡 Un gruppo sociale delle Highlands", ans:["a tribe","a family group","a group of families","tribe"], exp:"A clan was like a tribe, made up of family members loyal to a clan chief, who held a particular territory.", chips:["A tribe / family group","A castle","An army","A village"]},
+    {q:"In what year was the Act of Union signed, uniting Scotland and England?", hint:"💡 Inizio del 1700", ans:["1707"], exp:"In 1707 the Act of Union was signed — Scotland, England and Wales became the United Kingdom of Great Britain.", chips:["1707","1603","1745","1328"]},
+    {q:"Who was 'Bonnie Prince Charlie'?", hint:"💡 Il suo vero nome era Charles Edward Stuart", ans:["charles edward stuart","prince charles edward stuart","charles stuart"], exp:"Bonnie Prince Charlie (Charles Edward Stuart) tried to reclaim the British throne for his family in 1745.", chips:["Charles Edward Stuart","Robert the Bruce","William Wallace","King James"]},
+    {q:"What was the 'Scottish Enlightenment'?", hint:"💡 Un periodo di grandi idee e scoperte", ans:["a period of great ideas and discoveries","a cultural period","an intellectual movement","period of innovation"], exp:"From the mid-1700s to early 1800s, Scottish thinkers, doctors and writers created new theories that shaped the modern world.", chips:["A period of great ideas","A war with England","A religious movement","A trade era"]},
+    {q:"Which Scottish hero fought for independence from England in the 1300s?", hint:"💡 Due eroi famosi — uno era un re", ans:["william wallace","robert the bruce","robert bruce"], exp:"William Wallace and Robert the Bruce were heroes of Scotland's war for independence. Robert became king in 1328.", chips:["William Wallace","Bonnie Prince Charlie","Andrew Carnegie","Robert Burns"]},
+    {q:"In what year did Scotland gain its own Parliament again?", hint:"💡 Fine degli anni '90", ans:["1999"], exp:"A new Scottish Parliament opened in 1999 in Edinburgh, after the Scottish people voted for it in 1997.", chips:["1999","1997","2000","1990"]},
+    {q:"Which famous author, who wrote Sherlock Holmes, was Scottish?", hint:"💡 Un detective molto famoso", ans:["arthur conan doyle","conan doyle","sir arthur conan doyle"], exp:"Sir Arthur Conan Doyle, author of the Sherlock Holmes novels, was born in Edinburgh, Scotland.", chips:["Arthur Conan Doyle","Robert Burns","JM Barrie","Walter Scott"]},
+    {q:"Which important invention is Scotland credited with?", hint:"💡 Ce ne sono molte — telefono, vapore…", ans:["telephone","steam engine","penicillin","television","tarmac"], exp:"Scotland gave the world the telephone, TV, steam engine, penicillin, tarmac, anaesthesia and much more!", chips:["Telephone","Internet","Printing press","Compass"]}
+  ]},
+  'scotland-geography': { icon:'🗺️', name:'Scotland — Geography', backTo:'screen-culture-scotland', questions:[
+    {q:"What is the capital city of Scotland?", hint:"💡 Si trova nel sud della Scozia", ans:["edinburgh"], exp:"Edinburgh is the capital of Scotland. It is located in the southern part of the country.", chips:["Edinburgh","Glasgow","Aberdeen","Inverness"]},
+    {q:"How many geographic regions does Scotland have?", hint:"💡 Highlands, Lowlands e…", ans:["3","three","tre"], exp:"Scotland has three major regions: the Highlands in the north, the Central Lowlands, and the Southern Uplands.", chips:["3","2","4","5"]},
+    {q:"What is the tallest mountain in Scotland (and in all of Great Britain)?", hint:"💡 Alto 1.345 metri", ans:["ben nevis"], exp:"Ben Nevis, at 1,345 m (4,413 ft), is the highest peak in Scotland and in all of Great Britain.", chips:["Ben Nevis","Ben Lomond","Snowdon","Scafell Pike"]},
+    {q:"What is Loch Ness famous for?", hint:"💡 Un mostro leggendario…", ans:["its mythical monster","the loch ness monster","nessie","a monster"], exp:"Loch Ness is famous for its mythical monster, known as 'Nessie'. It is the largest loch in Glen Mor.", chips:["Its mythical monster","Its size","Its castles","Its waterfalls"]},
+    {q:"How many islands does Scotland have approximately?", hint:"💡 Un numero vicino a 800", ans:["790","800","about 800","approximately 800"], exp:"Scotland has approximately 790 islands. Only about 130 of them are inhabited.", chips:["790","500","1000","300"]},
+    {q:"What is the longest river in Scotland?", hint:"💡 Lungo 120 miglia", ans:["river tay","the tay","tay"], exp:"The River Tay, at 120 miles in length, is the longest river in Scotland.", chips:["River Tay","River Clyde","River Forth","River Dee"]},
+    {q:"Which island group is geographically closer to Norway than to London?", hint:"💡 Isole nel nord della Scozia", ans:["shetland","shetland islands","the shetland isles"], exp:"The Shetland Isles are geographically closer to Oslo (Norway) than to London. They were once owned by Norway!", chips:["Shetland Islands","Orkney Islands","Hebrides","Skye"]},
+    {q:"What are the two main cities in Scotland's Central Lowlands?", hint:"💡 La capitale e la città più grande", ans:["edinburgh and glasgow","glasgow and edinburgh"], exp:"Edinburgh (the capital) and Glasgow (the largest city) are both in the Central Lowlands.", chips:["Edinburgh and Glasgow","Aberdeen and Dundee","Inverness and Perth","Stirling and Perth"]},
+    {q:"What is the national symbol of Scotland?", hint:"💡 Non è un animale reale…", ans:["unicorn","the unicorn"], exp:"The unicorn is the national symbol of Scotland and represents it on the British Coat of Arms.", chips:["Unicorn","Lion","Eagle","Thistle"]},
+    {q:"What is the name of Scotland's national flag?", hint:"💡 Una croce bianca su sfondo blu", ans:["saltire","the saltire","saint andrew's cross","st andrew's cross"], exp:"Scotland's flag is called the Saltire — a diagonal white cross on a blue background, also known as St Andrew's Cross.", chips:["Saltire","Lion Rampant","Union Jack","St George's Cross"]}
+  ]},
+  'wales-history':      { icon:'📜', name:'Wales — History',       backTo:'screen-culture-wales',     questions:[] },
+  'wales-geography':    { icon:'🗺️', name:'Wales — Geography',     backTo:'screen-culture-wales',     questions:[] },
+  'nireland-history':   { icon:'📜', name:'N. Ireland — History',  backTo:'screen-culture-nireland',  questions:[] },
+  'nireland-geography': { icon:'🗺️', name:'N. Ireland — Geography',backTo:'screen-culture-nireland',  questions:[] },
+  'uk-history':         { icon:'📜', name:'United Kingdom — History',   backTo:'screen-culture-uk', questions:[] },
+  'uk-geography':       { icon:'🗺️', name:'United Kingdom — Geography', backTo:'screen-culture-uk', questions:[] },
+};
+
+/* ═══════════════════════════════════
+   CULTURE QUIZ LOGIC
+═══════════════════════════════════ */
+let cultureKey=null, cultureIdx=0, cultureScore=0, cultureAnswered=false;
+
+function startCulture(key) {
+  const g = CULTURE_GAMES[key];
+  if (!g || g.questions.length === 0) {
+    alert('Contenuto in arrivo! Manda le fonti e lo aggiungiamo subito 🎓');
+    return;
+  }
+  cultureKey      = key;
+  cultureIdx      = 0;
+  cultureScore    = 0;
+  cultureAnswered = false;
+
+  document.getElementById('culture-quiz-icon').textContent = g.icon;
+  document.getElementById('culture-quiz-name').textContent = g.name;
+  document.getElementById('culture-back-btn').onclick         = () => goTo(g.backTo);
+  document.getElementById('culture-result-back-btn').onclick  = () => goTo(g.backTo);
+  document.getElementById('culture-result-restart-btn').onclick = () => startCulture(key);
+
+  renderCultureQuestion();
+  goTo('screen-culture-quiz');
+}
+
+function renderCultureQuestion() {
+  const g     = CULTURE_GAMES[cultureKey];
+  const q     = g.questions[cultureIdx];
+  const total = g.questions.length;
+  cultureAnswered = false;
+
+  document.getElementById('culture-question-counter').textContent = `DOMANDA ${cultureIdx+1} DI ${total}`;
+  document.getElementById('culture-progress-bar').style.width     = `${(cultureIdx/total)*100}%`;
+  document.getElementById('culture-question-text').textContent    = q.q;
+  document.getElementById('culture-question-hint').textContent    = q.hint || '';
+  document.getElementById('culture-live-score').textContent       = cultureScore;
+
+  const fb = document.getElementById('culture-feedback-box');
+  fb.style.display = 'none'; fb.className = 'feedback-box';
+  document.getElementById('culture-next-btn').style.display = 'none';
+
+  const inp = document.getElementById('culture-answer-input');
+  inp.value = ''; inp.className = 'answer-input'; inp.disabled = false;
+  document.getElementById('culture-submit-btn').disabled = false;
+  setTimeout(() => inp.focus(), 50);
+  inp.onkeydown = e => { if (e.key === 'Enter') submitCultureAnswer(); };
+
+  /* reset lampadina */
+  resetHints('culture-hint-chips','culture-hint-toggle');
+  const chips = document.getElementById('culture-hint-chips');
+  chips.innerHTML = '';
+  (q.chips || []).forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'hint-chip'; b.textContent = c;
+    b.onclick = () => { if (!cultureAnswered) { inp.value = c; inp.focus(); } };
+    chips.appendChild(b);
+  });
+  document.getElementById('culture-hint-toggle').style.display=(q.chips&&q.chips.length)?'inline-flex':'none';
+}
+
+function submitCultureAnswer() {
+  if (cultureAnswered) return;
+  const inp  = document.getElementById('culture-answer-input');
+  const user = norm(inp.value);
+  if (!user) { inp.focus(); return; }
+  cultureAnswered = true;
+
+  const q  = CULTURE_GAMES[cultureKey].questions[cultureIdx];
+  const ok = q.ans.map(norm).includes(user);
+  if (ok) cultureScore++;
+  document.getElementById('culture-live-score').textContent = cultureScore;
+
+  inp.disabled = true;
+  inp.className = 'answer-input ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('culture-submit-btn').disabled = true;
+
+  const fb = document.getElementById('culture-feedback-box');
+  fb.innerHTML  = ok
+    ? `✓ Corretto! ${q.exp}`
+    : `✗ La risposta corretta è: <strong>${q.ans[0]}</strong>. ${q.exp}`;
+  fb.className  = 'feedback-box ' + (ok ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+  document.getElementById('culture-next-btn').style.display = 'block';
+}
+
+function nextCultureQuestion() {
+  cultureIdx++;
+  const total = CULTURE_GAMES[cultureKey].questions.length;
+  if (cultureIdx >= total) showCultureResults();
+  else renderCultureQuestion();
+}
+
+function showCultureResults() {
+  const total = CULTURE_GAMES[cultureKey].questions.length;
+  const pct   = cultureScore / total;
+  document.getElementById('culture-progress-bar').style.width = '100%';
+  document.getElementById('culture-result-score').textContent = `${cultureScore}/${total}`;
+  let stars = '', msg = '';
+  if (pct === 1)       { stars = '⭐⭐⭐'; msg = 'Perfetto! Sei un esperto di cultura britannica!'; }
+  else if (pct >= 0.7) { stars = '⭐⭐';  msg = 'Ottimo! Ancora qualche domanda da ripassare.'; }
+  else if (pct >= 0.4) { stars = '⭐';   msg = 'Buon tentativo! Studia e riprova.'; }
+  else                  { stars = '';     msg = 'Continua a studiare — la cultura si impara passo per passo!'; }
+  document.getElementById('culture-result-stars').textContent = stars;
+  document.getElementById('culture-result-msg').textContent   = msg;
+  goTo('screen-culture-results');
+}/* ═══════════════════════════════════
+   MUCH / MANY / A LOT OF LOGIC
+═══════════════════════════════════ */
+let mmIdx=0, mmScore=0, mmAnswered=false, mmHintOpen=false;
+
+function startMM(){
+  mmIdx=0; mmScore=0; mmAnswered=false;
+  restartMM();
+}
+function restartMM(){ mmIdx=0; mmScore=0; mmAnswered=false; renderMM(); goTo('screen-mm'); }
+
+function renderMM(){
+  const qs=GAMES['much-many'].questions;
+  const q=qs[mmIdx], total=qs.length;
+  mmAnswered=false; mmHintOpen=false;
+
+  document.getElementById('mm-counter').textContent=`FRASE ${mmIdx+1} DI ${total}`;
+  document.getElementById('mm-bar').style.width=`${(mmIdx/total)*100}%`;
+  document.getElementById('mm-score').textContent=mmScore;
+
+  /* sentence with highlighted blank */
+  document.getElementById('mm-sentence').innerHTML =
+    q.sentence.replace('_____','<em class="cu-word">_____</em>');
+
+  /* hint reset */
+  const hintEl=document.getElementById('mm-hint');
+  const hintBtn=document.getElementById('mm-hint-btn');
+  hintEl.style.display='none'; hintEl.textContent=q.hint||'';
+  hintBtn.classList.remove('active');
+  hintBtn.textContent='💡 Mostra suggerimento';
+  hintBtn.style.display=q.hint?'inline-flex':'none';
+
+  /* reset buttons */
+  ['much','many','alot'].forEach(k=>{
+    const b=document.getElementById(`mm-btn-${k}`);
+    b.disabled=false;
+    b.className=`mm-btn mm-btn-${k}`;
+  });
+
+  const fb=document.getElementById('mm-feedback');
+  fb.style.display='none'; fb.className='feedback-box';
+  document.getElementById('mm-next').style.display='none';
+}
+
+function toggleMMHint(){
+  const hintEl=document.getElementById('mm-hint');
+  const btn=document.getElementById('mm-hint-btn');
+  mmHintOpen=!mmHintOpen;
+  hintEl.style.display=mmHintOpen?'inline-block':'none';
+  btn.classList.toggle('active',mmHintOpen);
+  btn.textContent=mmHintOpen?'💡 Nascondi suggerimento':'💡 Mostra suggerimento';
+}
+
+function answerMM(choice){
+  if(mmAnswered) return;
+  mmAnswered=true;
+  const q=GAMES['much-many'].questions[mmIdx];
+  const ok=q.ans===choice;
+  if(ok) mmScore++;
+  document.getElementById('mm-score').textContent=mmScore;
+
+  /* disable all */
+  ['much','many','alot'].forEach(k=>document.getElementById(`mm-btn-${k}`).disabled=true);
+
+  /* map answer → button id suffix */
+  const map={'much':'much','many':'many','a lot of':'alot'};
+  const choiceId=map[choice], correctId=map[q.ans];
+
+  if(ok){
+    document.getElementById(`mm-btn-${choiceId}`).classList.add('correct');
+  } else {
+    document.getElementById(`mm-btn-${choiceId}`).classList.add('wrong');
+    document.getElementById(`mm-btn-${correctId}`).classList.add('correct');
+  }
+
+  const fb=document.getElementById('mm-feedback');
+  fb.innerHTML=ok
+    ? `✓ Corretto! ${q.exp}`
+    : `✗ La risposta corretta è <strong>${q.ans}</strong>. ${q.exp}`;
+  fb.className='feedback-box '+(ok?'correct':'wrong');
+  fb.style.display='block';
+  document.getElementById('mm-next').style.display='block';
+}
+
+function nextMM(){
+  mmIdx++;
+  const total=GAMES['much-many'].questions.length;
+  if(mmIdx>=total){
+    const pct=mmScore/total;
+    document.getElementById('mm-bar').style.width='100%';
+    document.getElementById('mm-final-score').textContent=`${mmScore}/${total}`;
+    let stars='',msg='';
+    if(pct===1){stars='⭐⭐⭐';msg='Perfetto! Usi much, many e a lot of alla perfezione!';}
+    else if(pct>=0.7){stars='⭐⭐';msg='Ottimo! Ancora qualche caso da ripassare.';}
+    else if(pct>=0.4){stars='⭐';msg='Buon tentativo! Ripassia le regole e riprova.';}
+    else{stars='';msg='Continua a studiare — la pratica porta alla perfezione!';}
+    document.getElementById('mm-final-stars').textContent=stars;
+    document.getElementById('mm-final-msg').textContent=msg;
+    goTo('screen-mm-results');
+  } else { renderMM(); }
+}
+
+/* ═══════════════════════════════════
+   SOME / ANY / A  LOGIC
+═══════════════════════════════════ */
+let saIdx=0, saScore=0, saAnswered=false, saHintOpen=false, saHardMode=false;
+
+function startSA(){
+  saIdx=0; saScore=0; saAnswered=false;
+  restartSA();
+}
+function restartSA(){ saIdx=0; saScore=0; saAnswered=false; renderSA(); goTo('screen-sa'); }
+
+function getSAQuestions(){
+  const g = GAMES['some-any'];
+  if(hardMode && g.hardQuestions && g.hardQuestions.length) return null; // hard uses text input
+  return g.questions;
+}
+
+function renderSA(){
+  const isHard = hardMode;
+  document.getElementById('sa-name').textContent = 'Some / Any / A' + (isHard ? ' 🔥' : '');
+
+  if(isHard){
+    /* Hard mode: reuse grammar quiz screen with hard questions */
+    currentGame='some-any'; currentQIndex=saIdx; grammarScore=saScore; answered=false;
+    goTo('screen-quiz');
+    document.getElementById('quiz-icon').textContent='🔷';
+    document.getElementById('quiz-name').textContent='Some / Any / A 🔥';
+    renderQuestion();
+    return;
+  }
+
+  const qs = GAMES['some-any'].questions;
+  const q  = qs[saIdx], total=qs.length;
+  saAnswered=false; saHintOpen=false;
+
+  document.getElementById('sa-counter').textContent=`FRASE ${saIdx+1} DI ${total}`;
+  document.getElementById('sa-bar').style.width=`${(saIdx/total)*100}%`;
+  document.getElementById('sa-score').textContent=saScore;
+
+  /* sentence */
+  document.getElementById('sa-sentence').innerHTML=
+    q.sentence.replace('_____','<em class="cu-word">_____</em>');
+
+  /* hint */
+  const hintEl=document.getElementById('sa-hint');
+  const hintBtn=document.getElementById('sa-hint-btn');
+  hintEl.style.display='none'; hintEl.textContent=q.hint||'';
+  hintBtn.classList.remove('active');
+  hintBtn.textContent='💡 Mostra suggerimento';
+  hintBtn.style.display=q.hint?'inline-flex':'none';
+
+  /* show/hide "an" variant on the A/AN button */
+  document.getElementById('sa-btn-a').innerHTML=
+    'A / AN<br><span style="font-size:.7rem;opacity:.75;">singolare</span>';
+
+  /* reset buttons */
+  ['some','any','a'].forEach(k=>{
+    const b=document.getElementById(`sa-btn-${k}`);
+    b.disabled=false;
+    b.className=`sa-btn sa-btn-${k}`;
+  });
+
+  const fb=document.getElementById('sa-feedback');
+  fb.style.display='none'; fb.className='feedback-box';
+  document.getElementById('sa-next').style.display='none';
+}
+
+function toggleSAHint(){
+  const hintEl=document.getElementById('sa-hint');
+  const btn=document.getElementById('sa-hint-btn');
+  saHintOpen=!saHintOpen;
+  hintEl.style.display=saHintOpen?'inline-block':'none';
+  btn.classList.toggle('active',saHintOpen);
+  btn.textContent=saHintOpen?'💡 Nascondi suggerimento':'💡 Mostra suggerimento';
+}
+
+function answerSA(choice){
+  if(saAnswered) return;
+  saAnswered=true;
+  const q=GAMES['some-any'].questions[saIdx];
+  /* accept both "a" and "an" as correct when ans is "a" or "an" */
+  const ok=(q.ans==='a'||q.ans==='an')
+    ? (choice==='a')
+    : q.ans===choice;
+  if(ok) saScore++;
+  document.getElementById('sa-score').textContent=saScore;
+
+  ['some','any','a'].forEach(k=>document.getElementById(`sa-btn-${k}`).disabled=true);
+
+  const correctKey = (q.ans==='an') ? 'a' : q.ans;
+  const choiceKey  = choice;
+
+  if(ok){
+    document.getElementById(`sa-btn-${choiceKey}`).classList.add('correct');
+  } else {
+    document.getElementById(`sa-btn-${choiceKey}`).classList.add('wrong');
+    document.getElementById(`sa-btn-${correctKey}`).classList.add('correct');
+  }
+
+  const fb=document.getElementById('sa-feedback');
+  const label={'some':'SOME','any':'ANY','a':'A / AN'}[correctKey]||q.ans.toUpperCase();
+  fb.innerHTML=ok
+    ? `✓ Corretto! ${q.exp}`
+    : `✗ La risposta corretta è <strong>${label}</strong>. ${q.exp}`;
+  fb.className='feedback-box '+(ok?'correct':'wrong');
+  fb.style.display='block';
+  document.getElementById('sa-next').style.display='block';
+}
+
+function nextSA(){
+  saIdx++;
+  const total=GAMES['some-any'].questions.length;
+  if(saIdx>=total){
+    const pct=saScore/total;
+    document.getElementById('sa-bar').style.width='100%';
+    document.getElementById('sa-final-score').textContent=`${saScore}/${total}`;
+    let stars='',msg='';
+    if(pct===1){stars='⭐⭐⭐';msg='Perfetto! Usi some, any e a/an alla perfezione!';}
+    else if(pct>=0.7){stars='⭐⭐';msg='Ottimo! Ancora qualche caso da ripassare.';}
+    else if(pct>=0.4){stars='⭐';msg='Buon tentativo! Ripassia le regole e riprova.';}
+    else{stars='';msg='Continua a studiare — la pratica porta alla perfezione!';}
+    document.getElementById('sa-final-stars').textContent=stars;
+    document.getElementById('sa-final-msg').textContent=msg;
+    goTo('screen-sa-results');
+  } else { renderSA(); }
+}
+let cuIdx=0, cuScore=0, cuAnswered=false;
+
+function startCU(){
+  cuIdx=0; cuScore=0; cuAnswered=false;
+  renderCU();
+  goTo('screen-cu');
+}
+function restartCU(){ startCU(); }
+
+function renderCU(){
+  const qs = GAMES['countable'].questions;
+  const q  = qs[cuIdx];
+  const total = qs.length;
+  cuAnswered = false;
+
+  document.getElementById('cu-counter').textContent = `PAROLA ${cuIdx+1} DI ${total}`;
+  document.getElementById('cu-bar').style.width = `${(cuIdx/total)*100}%`;
+  document.getElementById('cu-score').textContent = cuScore;
+
+  /* build sentence with highlighted word */
+  const html = q.sentence.replace(
+    /\{(\w+)\}/g,
+    '<em class="cu-word">$1</em>'
+  );
+  document.getElementById('cu-sentence').innerHTML = html;
+
+  /* reset buttons */
+  const btnC = document.getElementById('cu-btn-c');
+  const btnU = document.getElementById('cu-btn-u');
+  btnC.disabled = false; btnU.disabled = false;
+  btnC.className = 'cu-btn cu-btn-c';
+  btnU.className = 'cu-btn cu-btn-u';
+
+  /* reset feedback */
+  const fb = document.getElementById('cu-feedback');
+  fb.style.display='none'; fb.className='feedback-box';
+  document.getElementById('cu-next').style.display='none';
+}
+
+function answerCU(choice){
+  if(cuAnswered) return;
+  cuAnswered = true;
+
+  const q   = GAMES['countable'].questions[cuIdx];
+  const ok  = choice === q.ans;
+  if(ok) cuScore++;
+  document.getElementById('cu-score').textContent = cuScore;
+
+  const btnC = document.getElementById('cu-btn-c');
+  const btnU = document.getElementById('cu-btn-u');
+  btnC.disabled = true; btnU.disabled = true;
+
+  if(ok){
+    const btn = choice==='C' ? btnC : btnU;
+    btn.classList.add('correct');
+  } else {
+    const wrong   = choice==='C' ? btnC : btnU;
+    const correct = choice==='C' ? btnU : btnC;
+    wrong.classList.add('wrong');
+    correct.classList.add('correct');
+  }
+
+  const fb = document.getElementById('cu-feedback');
+  const label = q.ans==='C' ? '✔ Countable' : '∞ Uncountable';
+  fb.innerHTML = ok
+    ? `✓ Corretto! ${q.exp}`
+    : `✗ È <strong>${label}</strong>. ${q.exp}`;
+  fb.className = 'feedback-box ' + (ok ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+  document.getElementById('cu-next').style.display = 'block';
+}
+
+function nextCU(){
+  cuIdx++;
+  const total = GAMES['countable'].questions.length;
+  if(cuIdx >= total){
+    const pct = cuScore/total;
+    document.getElementById('cu-bar').style.width='100%';
+    document.getElementById('cu-final-score').textContent=`${cuScore}/${total}`;
+    let stars='',msg='';
+    if(pct===1){stars='⭐⭐⭐';msg='Perfetto! Sai distinguere tutti i countable dagli uncountable!';}
+    else if(pct>=0.7){stars='⭐⭐';msg='Ottimo! Ancora qualche parola da ripassare.';}
+    else if(pct>=0.4){stars='⭐';msg='Buon tentativo! Ripassia le regole e riprova.';}
+    else{stars='';msg='Continua a studiare — la pratica porta alla perfezione!';}
+    document.getElementById('cu-final-stars').textContent=stars;
+    document.getElementById('cu-final-msg').textContent=msg;
+    goTo('screen-cu-results');
+  } else {
+    renderCU();
+  }
+}
+
+/* ═══════════════════════════════════
+   SEARCH BAR
+═══════════════════════════════════ */
+const SEARCH_INDEX = [
+  /* Grammar */
+  { icon:'🟢', title:'Present Simple — to be',    tag:'Grammar',   tagClass:'green',  action:()=>startGame('present-simple') },
+  { icon:'🔄', title:'Present Continuous',          tag:'Grammar',   tagClass:'green',  action:()=>startGame('present-continuous') },
+  { icon:'⏰', title:'Past Simple',            tag:'Grammar',   tagClass:'green',  action:()=>startGame('past-simple') },
+  { icon:'⚖️', title:"Must / Mustn't / Have to",tag:'Grammar',  tagClass:'green',  action:()=>startGame('modals') },
+  { icon:'🔢', title:'Countable & Uncountable', tag:'Grammar',  tagClass:'green',  action:()=>startGame('countable') },
+  { icon:'📊', title:'Much / Many / A lot of',  tag:'Grammar',  tagClass:'green',  action:()=>startGame('much-many') },
+  { icon:'🔷', title:'Some / Any / A',           tag:'Grammar',  tagClass:'green',  action:()=>startGame('some-any') },
+  { icon:'🔁', title:'How Often…? Frequency',   tag:'Grammar',  tagClass:'green',  action:()=>startGame('how-often') },
+  { icon:'🔵', title:'Some / Any / A',           tag:'Grammar',  tagClass:'green',  action:()=>startSomeAny() },
+  /* Vocabulary */
+  { icon:'👤', title:'Physical Description',    tag:'Vocabulary',tagClass:'purple', action:()=>startMatch('physical') },
+  { icon:'💇', title:'Hair',                    tag:'Vocabulary',tagClass:'purple', action:()=>startMatch('hair') },
+  { icon:'✨', title:'Appearance',              tag:'Vocabulary',tagClass:'purple', action:()=>startMatch('appearance') },
+  { icon:'🏙️', title:'Places in Town',          tag:'Vocabulary',tagClass:'purple', action:()=>startMatch('places') },
+  { icon:'🧭', title:'Prepositions of Movement',tag:'Vocabulary',tagClass:'purple', action:()=>startMatch('prepositions') },
+  { icon:'🎬', title:'Films & Television',       tag:'Vocabulary',tagClass:'purple', action:()=>startMatch('media') },
+  { icon:'🍎', title:'Food & Quantities',         tag:'Vocabulary',tagClass:'purple', action:()=>startMatch('food') },
+  { icon:'🍳', title:'Cooking Verbs',             tag:'Vocabulary',tagClass:'purple', action:()=>startMatch('cooking') },
+  /* Culture */
+  { icon:'🌹', title:'England — History',       tag:'Culture',   tagClass:'coral',  action:()=>startCulture('england-history') },
+  { icon:'🌹', title:'England — Geography',     tag:'Culture',   tagClass:'coral',  action:()=>startCulture('england-geography') },
+  { icon:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', title:'Scotland — History',     tag:'Culture',   tagClass:'coral',  action:()=>startCulture('scotland-history') },
+  { icon:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', title:'Scotland — Geography',   tag:'Culture',   tagClass:'coral',  action:()=>startCulture('scotland-geography') },
+  { icon:'🐉', title:'Wales — History',         tag:'Culture',   tagClass:'coral',  action:()=>startCulture('wales-history') },
+  { icon:'🐉', title:'Wales — Geography',       tag:'Culture',   tagClass:'coral',  action:()=>startCulture('wales-geography') },
+  { icon:'☘️', title:'Northern Ireland — History',  tag:'Culture',tagClass:'coral', action:()=>startCulture('nireland-history') },
+  { icon:'☘️', title:'Northern Ireland — Geography',tag:'Culture',tagClass:'coral', action:()=>startCulture('nireland-geography') },
+  { icon:'🇬🇧', title:'United Kingdom — History',   tag:'Culture',tagClass:'coral', action:()=>startCulture('uk-history') },
+  { icon:'🇬🇧', title:'United Kingdom — Geography', tag:'Culture',tagClass:'coral', action:()=>startCulture('uk-geography') },
+  /* Irregular Verbs */
+  { icon:'🔵', title:"Irregular Verbs — Dall'Infinitive", tag:'Irr. Verbs', tagClass:'blue', action:()=>startIrr('base') },
+  { icon:'🟢', title:'Irregular Verbs — Dal Past Simple',  tag:'Irr. Verbs', tagClass:'blue', action:()=>startIrr('past') },
+  { icon:'🟣', title:'Irregular Verbs — Dal Past Participle', tag:'Irr. Verbs', tagClass:'blue', action:()=>startIrr('pp') },
+  { icon:'🎲', title:'Irregular Verbs — Modalità Mista',  tag:'Irr. Verbs', tagClass:'blue', action:()=>startIrr('random') },
+  { icon:'🇮🇹', title:"Irregular Verbs — Dall'Italiano",  tag:'Irr. Verbs', tagClass:'blue', action:()=>startIrr('it') },
+];
+
+let searchResults = [];
+
+function onSearch(val) {
+  const q = val.trim().toLowerCase();
+  const dd = document.getElementById('search-dropdown');
+  if (!q) { dd.classList.remove('open'); dd.innerHTML=''; return; }
+
+  searchResults = SEARCH_INDEX.filter(item =>
+    item.title.toLowerCase().includes(q) ||
+    item.tag.toLowerCase().includes(q)
+  ).slice(0, 7);
+
+  dd.innerHTML = '';
+  if (searchResults.length === 0) {
+    dd.innerHTML = '<div class="search-no-result">Nessun risultato trovato 🔍</div>';
+  } else {
+    searchResults.forEach((item, i) => {
+      const el = document.createElement('div');
+      el.className = 'search-result';
+      el.innerHTML = `<span class="sr-icon">${item.icon}</span>
+        <span class="sr-title">${item.title}</span>
+        <span class="sr-tag ${item.tagClass}">${item.tag}</span>`;
+      el.onclick = () => launchSearch(item);
+      dd.appendChild(el);
+    });
+  }
+  dd.classList.add('open');
+}
+
+function onSearchKey(e) {
+  if (e.key === 'Enter' && searchResults.length > 0) {
+    launchSearch(searchResults[0]);
+  }
+  if (e.key === 'Escape') {
+    document.getElementById('search-dropdown').classList.remove('open');
+    document.getElementById('search-input').blur();
+  }
+}
+
+function launchSearch(item) {
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-dropdown').classList.remove('open');
+  item.action();
+}
+
+/* ═══════════════════════════════════
+   🔐 HACKER / ADMIN MODE
+   Attiva con S + G simultanei
+═══════════════════════════════════ */
+let hackerMode = false;
+const keysDown = new Set();
+
+document.addEventListener('keydown', e => {
+  keysDown.add(e.key.toLowerCase());
+  if (keysDown.has('s') && keysDown.has('g')) toggleHackerMode();
+});
+document.addEventListener('keyup', e => keysDown.delete(e.key.toLowerCase()));
+
+function toggleHackerMode() {
+  hackerMode = !hackerMode;
+  document.body.classList.toggle('hacker-mode', hackerMode);
+  if (!hackerMode) document.getElementById('cheat-panel').classList.remove('open');
+}
+
+function toggleCheatPanel() {
+  if (!hackerMode) return;
+  const panel = document.getElementById('cheat-panel');
+  const isOpen = panel.classList.toggle('open');
+  if (isOpen) buildCheatSheet();
+}
+
+function buildCheatSheet() {
+  const content = document.getElementById('cheat-content');
+  content.innerHTML = '';
+
+  /* Detect current screen */
+  const activeScreen = document.querySelector('.screen.active');
+  const id = activeScreen ? activeScreen.id : '';
+
+  /* ── GRAMMAR QUIZ ── */
+  if (id === 'screen-quiz' && currentGame && GAMES[currentGame]) {
+    const g = GAMES[currentGame];
+    const sec = document.createElement('div');
+    sec.className = 'cheat-section';
+    sec.innerHTML = `<div class="cheat-title">${g.icon} ${g.name} — tutte le risposte</div>`;
+    g.questions.forEach((q, i) => {
+      const row = document.createElement('div');
+      row.className = 'cheat-row';
+      row.innerHTML = `<span class="cheat-q">${i+1}. ${q.q}</span><span class="cheat-a">→ ${q.ans[0]}</span>`;
+      sec.appendChild(row);
+    });
+    content.appendChild(sec);
+    return;
+  }
+
+  /* ── COUNTABLE BUTTONS ── */
+  if (id === 'screen-cu') {
+    const g = GAMES['countable'];
+    const sec = document.createElement('div');
+    sec.className = 'cheat-section';
+    sec.innerHTML = `<div class="cheat-title">🔢 Countable & Uncountable — risposte</div>`;
+    g.questions.forEach((q, i) => {
+      const row = document.createElement('div');
+      row.className = 'cheat-row';
+      const label = q.ans === 'C' ? '✔ COUNTABLE' : '∞ UNCOUNTABLE';
+      row.innerHTML = `<span class="cheat-q">${i+1}. ${q.sentence.replace(/\{(\w+)\}/,'[$1]')}</span><span class="cheat-a">→ ${label}</span>`;
+      sec.appendChild(row);
+    });
+    content.appendChild(sec);
+    return;
+  }
+
+  /* ── MUCH/MANY BUTTONS ── */
+  if (id === 'screen-mm') {
+    const g = GAMES['much-many'];
+    const sec = document.createElement('div');
+    sec.className = 'cheat-section';
+    sec.innerHTML = `<div class="cheat-title">📊 Much / Many / A lot of — risposte</div>`;
+    g.questions.forEach((q, i) => {
+      const row = document.createElement('div');
+      row.className = 'cheat-row';
+      row.innerHTML = `<span class="cheat-q">${i+1}. ${q.sentence}</span><span class="cheat-a">→ ${q.ans.toUpperCase()}</span>`;
+      sec.appendChild(row);
+    });
+    content.appendChild(sec);
+    return;
+  }
+
+  /* ── MATCHING GAME ── */
+  if (id === 'screen-match' && matchKey && MATCH_SETS[matchKey]) {
+    const set = MATCH_SETS[matchKey];
+    const sec = document.createElement('div');
+    sec.className = 'cheat-section';
+    sec.innerHTML = `<div class="cheat-title">${set.icon} ${set.name} — tutte le coppie</div>`;
+    set.rounds.forEach(round => {
+      const title = document.createElement('div');
+      title.style.cssText = 'font-size:.7rem;opacity:.45;margin:.6rem 0 .2rem;letter-spacing:.08em;';
+      title.textContent = '▸ ' + round.label;
+      sec.appendChild(title);
+      round.pairs.forEach(p => {
+        const row = document.createElement('div');
+        row.className = 'cheat-pair';
+        row.innerHTML = `<span class="cheat-en">${p.en}</span><span class="cheat-a">→</span><span class="cheat-it">${p.it}</span>`;
+        sec.appendChild(row);
+      });
+    });
+    content.appendChild(sec);
+    return;
+  }
+
+  /* ── CULTURE QUIZ ── */
+  if (id === 'screen-culture-quiz' && cultureKey && CULTURE_GAMES[cultureKey]) {
+    const g = CULTURE_GAMES[cultureKey];
+    const sec = document.createElement('div');
+    sec.className = 'cheat-section';
+    sec.innerHTML = `<div class="cheat-title">${g.icon} ${g.name} — risposte</div>`;
+    g.questions.forEach((q, i) => {
+      const row = document.createElement('div');
+      row.className = 'cheat-row';
+      row.innerHTML = `<span class="cheat-q">${i+1}. ${q.q}</span><span class="cheat-a">→ ${q.ans[0]}</span>`;
+      sec.appendChild(row);
+    });
+    content.appendChild(sec);
+    return;
+  }
+
+  /* ── IRREGULAR VERBS ── */
+  if (id === 'screen-irr') {
+    const sec = document.createElement('div');
+    sec.className = 'cheat-section';
+    sec.innerHTML = `<div class="cheat-title">⚡ Irregular Verbs — verbi in gioco</div>`;
+    irrVerbs.forEach((v, i) => {
+      const row = document.createElement('div');
+      row.className = 'cheat-row';
+      row.innerHTML = `<span class="cheat-q">${i+1}. ${v[v.given] || v.it || v.base}</span><span class="cheat-a">→ ${v.base} | ${v.past} | ${v.pp}</span>`;
+      sec.appendChild(row);
+    });
+    content.appendChild(sec);
+    return;
+  }
+
+  /* ── FALLBACK: mostra tutto ── */
+  content.innerHTML = `<div class="cheat-title">⚠ Nessun gioco attivo</div>
+    <div class="cheat-row"><span class="cheat-q">Apri un gioco, poi riapri questo pannello per vedere le risposte.</span></div>`;
+}
+
+/* close dropdown on outside click */
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) {
+    const dd = document.getElementById('search-dropdown');
+    if (dd) dd.classList.remove('open');
+  }
+});
+
+/* ═══════════════════════════════════
+   ⚡ HARD MODE & 🎓 SCHOOL MODE
+═══════════════════════════════════ */
+let hardMode   = false;
+let schoolMode = false;
+
+const SCHOOL_ORDER_GRAMMAR = [
+  'present-simple','present-continuous','past-simple',
+  'modals','countable','much-many','some-any','how-often'
+];
+const SCHOOL_ORDER_VOCAB = [
+  'physical','hair','appearance','places','prepositions',
+  'media','food','cooking'
+];
+
+/* ── HARD MODE ── */
+function toggleHardMode() {
+  hardMode = !hardMode;
+  document.body.classList.toggle('hard-mode', hardMode);
+  const btn = document.getElementById('btn-hard');
+  btn.classList.toggle('active', hardMode);
+  btn.textContent = hardMode ? '🔥 Hard' : '⚡ Simple';
+}
+
+function getQuestions(key) {
+  const g = GAMES[key];
+  if (!g) return [];
+  if (hardMode && g.hardQuestions && g.hardQuestions.length) return g.hardQuestions;
+  return g.questions;
+}
+
+/* ── Override startGame for hard + school ── */
+startGame = function(key) {
+  if (key === 'countable') { startCU(); return; }
+  if (key === 'much-many') { startMM(); return; }
+  if (key === 'some-any')  { startSA(); return; }
+  if (schoolMode && !isUnlocked('grammar', key)) { showLockedMsg(key); return; }
+  currentGame = key; currentQIndex = 0; grammarScore = 0; answered = false;
+  goTo('screen-quiz');
+  document.getElementById('quiz-icon').textContent = GAMES[key].icon;
+  document.getElementById('quiz-name').textContent  = GAMES[key].name + (hardMode ? ' 🔥' : '');
+  renderQuestion();
+};
+
+/* ── Override renderQuestion for hard (no chips, no hint) ── */
+renderQuestion = function() {
+  const qs = getQuestions(currentGame);
+  const q  = qs[currentQIndex];
+  if (!q) return;
+  const total = qs.length;
+  answered = false;
+  document.getElementById('question-counter').textContent = `DOMANDA ${currentQIndex+1} DI ${total}`;
+  document.getElementById('progress-bar').style.width = `${(currentQIndex/total)*100}%`;
+  document.getElementById('question-text').textContent  = q.q;
+  document.getElementById('question-hint').textContent  = q.hint || '';
+  document.getElementById('live-score').textContent     = grammarScore;
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'none'; fb.className = 'feedback-box';
+  document.getElementById('next-btn').style.display = 'none';
+  const inp = document.getElementById('answer-input');
+  inp.value = ''; inp.className = 'answer-input'; inp.disabled = false;
+  document.getElementById('submit-btn').disabled = false;
+  setTimeout(() => inp.focus(), 50);
+  inp.onkeydown = e => { if (e.key === 'Enter') submitAnswer(); };
+  resetHints('hint-chips','hint-toggle-btn');
+  const chips = document.getElementById('hint-chips');
+  chips.innerHTML = '';
+  const showChips = !hardMode && q.chips && q.chips.length;
+  document.getElementById('hint-toggle-btn').style.display = showChips ? 'inline-flex' : 'none';
+  if (showChips) {
+    q.chips.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'hint-chip'; b.textContent = c;
+      b.onclick = () => { if (!answered) { inp.value = c; inp.focus(); } };
+      chips.appendChild(b);
+    });
+  }
+};
+
+/* ── Override submitAnswer to use hard questions ── */
+submitAnswer = function() {
+  if (answered) return;
+  const inp  = document.getElementById('answer-input');
+  const user = norm(inp.value);
+  if (!user) { inp.focus(); return; }
+  answered = true;
+  const q  = getQuestions(currentGame)[currentQIndex];
+  const ok = q.ans.map(norm).includes(user);
+  if (ok) grammarScore++;
+  document.getElementById('live-score').textContent = grammarScore;
+  inp.disabled = true;
+  inp.className = 'answer-input ' + (ok ? 'correct' : 'wrong');
+  document.getElementById('submit-btn').disabled = true;
+  const fb = document.getElementById('feedback-box');
+  fb.innerHTML = ok
+    ? `✓ Corretto! ${q.exp}`
+    : `✗ La risposta corretta è: <strong>${q.ans[0]}</strong>. ${q.exp}`;
+  fb.className = 'feedback-box ' + (ok ? 'correct' : 'wrong');
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'block';
+};
+
+/* ── Override nextQuestion to use hard questions length + school tracking ── */
+nextQuestion = function() {
+  currentQIndex++;
+  if (currentQIndex >= getQuestions(currentGame).length) {
+    if (schoolMode) markCompleted('grammar', currentGame);
+    showResults();
+  } else {
+    renderQuestion();
+  }
+};
+
+/* ── Override startMatch for school mode ── */
+startMatch = function(key) {
+  if (schoolMode && !isUnlocked('vocab', key)) { showLockedMsg(key); return; }
+  // call the real match logic directly
+  matchKey=key; matchRound=0; matchCorrect=0;
+  const set=MATCH_SETS[key];
+  matchTotal=set.rounds.reduce((a,r)=>a+r.pairs.length,0);
+  document.getElementById('match-icon').textContent=set.icon;
+  document.getElementById('match-name').textContent=set.name;
+  document.getElementById('match-back-btn').onclick=()=>goTo('screen-vocab-topics');
+  document.getElementById('match-restart-btn').onclick=()=>startMatch(key);
+  renderMatchRound(); goTo('screen-match');
+};
+
+/* ── Override showMatchResults to track school completion ── */
+showMatchResults = function() {
+  if (schoolMode) markCompleted('vocab', matchKey);
+  const pct=matchCorrect/matchTotal;
+  document.getElementById('match-progress').style.width='100%';
+  document.getElementById('match-final-score').textContent=matchCorrect+'/'+matchTotal;
+  document.getElementById('match-final-label').textContent='coppie collegate correttamente';
+  let stars='',msg='';
+  if(pct===1){stars='⭐⭐⭐';msg='Perfetto! Conosci tutti i termini a memoria!';}
+  else if(pct>=0.7){stars='⭐⭐';msg='Ottimo! Qualche parola ancora da ripassare.';}
+  else if(pct>=0.4){stars='⭐';msg='Buon lavoro! Ripassia il vocabolario e riprova.';}
+  else{stars='';msg='Continua a esercitarti — il vocabolario si impara con la pratica!';}
+  document.getElementById('match-final-stars').textContent=stars;
+  document.getElementById('match-final-msg').textContent=msg;
+  goTo('screen-match-results');
+};
+
+/* ── SCHOOL MODE LOGIC ── */
+let completedGrammar = new Set();
+let completedVocab   = new Set();
+
+function toggleSchoolMode() {
+  schoolMode = !schoolMode;
+  const btn = document.getElementById('btn-school');
+  btn.classList.toggle('active', schoolMode);
+  btn.textContent = schoolMode ? '🎓 Scuola' : '🎓 Libero';
+  document.getElementById('school-banner').classList.toggle('visible', schoolMode);
+  if (schoolMode) applySchoolLocks();
+  else removeSchoolLocks();
+}
+
+function isUnlocked(type, key) {
+  if (!schoolMode) return true;
+  const order     = type === 'grammar' ? SCHOOL_ORDER_GRAMMAR : SCHOOL_ORDER_VOCAB;
+  const completed = type === 'grammar' ? completedGrammar     : completedVocab;
+  const idx = order.indexOf(key);
+  if (idx <= 0) return true;
+  return completed.has(order[idx - 1]);
+}
+
+function markCompleted(type, key) {
+  if (type === 'grammar') completedGrammar.add(key);
+  else completedVocab.add(key);
+  applySchoolLocks();
+}
+
+function applySchoolLocks() {
+  SCHOOL_ORDER_GRAMMAR.forEach(key => {
+    const btn = document.querySelector(`[onclick*="startGame('${key}')"]`);
+    if (btn) btn.classList.toggle('locked-topic', !isUnlocked('grammar', key));
+  });
+  SCHOOL_ORDER_VOCAB.forEach(key => {
+    const btn = document.querySelector(`[onclick*="startMatch('${key}')"]`);
+    if (btn) btn.classList.toggle('locked-topic', !isUnlocked('vocab', key));
+  });
+}
+
+function removeSchoolLocks() {
+  document.querySelectorAll('.locked-topic').forEach(el => el.classList.remove('locked-topic'));
+}
+
+function showLockedMsg(key) {
+  const type  = SCHOOL_ORDER_GRAMMAR.includes(key) ? 'grammar' : 'vocab';
+  const order = type === 'grammar' ? SCHOOL_ORDER_GRAMMAR : SCHOOL_ORDER_VOCAB;
+  const idx   = order.indexOf(key);
+  const prevKey  = order[idx - 1];
+  const prevGame = GAMES[prevKey] || MATCH_SETS[prevKey];
+  const prevName = prevGame ? prevGame.name : prevKey;
+  let toast = document.getElementById('school-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'school-toast';
+    toast.style.cssText = `
+      position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+      background:rgba(56,189,248,.15); border:1.5px solid var(--blue); color:var(--blue);
+      font-family:Nunito,sans-serif; font-size:13px; font-weight:700;
+      padding:.7rem 1.25rem; border-radius:10px; z-index:9999;
+      box-shadow:0 0 12px rgba(56,189,248,.3); text-align:center;
+      opacity:0; transition:opacity .3s; pointer-events:none;`;
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = `🔒 Completa prima: <strong>${prevName}</strong>`;
+  toast.style.opacity = '1';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 2800);
+}
+
+/* ═══════════════════════════════════
+   💬 CONVERSATION / CHATBOT
+═══════════════════════════════════ */
+
+const CONVO_GAMES = {
+  friend: {
+    icon: '🧑‍🤝‍🧑',
+    name: 'Friend',
+    botName: 'Alex',
+    /* The full scripted dialogue — bot speaks, you reply */
+    turns: [
+      {
+        bot: "Hey! Are you doing anything on Saturday?",
+        hints: ["No, I'm not.", "Yes, I am. I'm…", "No, I'm not. Why?"],
+        accepted: ["no","not","free","yes","am","busy","nothing","nope","yeah"]
+      },
+      {
+        bot: "Would you like to hang out together?",
+        hints: ["Yes, I'd love to!", "Good idea!", "I'd love to, but I can't. I'm…"],
+        accepted: ["love","idea","can't","sure","great","yes","no","sounds","of course","sorry"]
+      },
+      {
+        bot: "What are you doing on Saturday morning?",
+        hints: ["I'm not doing anything special.", "I'm playing tennis.", "I'm not doing anything."],
+        accepted: ["playing","going","watching","doing","nothing","free","staying","working","not"]
+      },
+      {
+        bot: "What time are you going?",
+        hints: ["I'm going at 3.", "We're going at 5.", "At four o'clock!"],
+        accepted: ["at","going","o'clock","morning","afternoon","evening","pm","am","half","quarter","three","four","five","six","seven","eight"]
+      },
+      {
+        bot: "OK, let's meet there at the park. See you then!",
+        hints: ["Thanks!", "Thank you!", "See you then!", "Great, see you!"],
+        accepted: ["thank","see you","great","ok","okay","perfect","bye","sure","yes","sounds"]
+      }
+    ]
+  }
+};
+
+let convoKey = null, convoTurn = 0, convoScore = 0, convoWaiting = false, convoHintsOpen = false;
+
+function startConvo(key) {
+  convoKey      = key;
+  convoTurn     = 0;
+  convoScore    = 0;
+  convoWaiting  = false;
+  convoHintsOpen = false;
+
+  const g = CONVO_GAMES[key];
+  document.getElementById('convo-icon').textContent = g.icon;
+  document.getElementById('convo-name').textContent = g.name;
+  document.getElementById('convo-restart-btn').onclick = () => startConvo(key);
+
+  /* reset chat window */
+  const win = document.getElementById('chat-window');
+  win.innerHTML = '<div class="chat-typing" id="chat-typing"><span></span><span></span><span></span></div>';
+
+  /* reset input & hints */
+  document.getElementById('chat-input').value = '';
+  document.getElementById('chat-input').disabled = false;
+  document.getElementById('chat-send').disabled = false;
+  hideSuggestions();
+  updateConvoScore();
+
+  goTo('screen-convo');
+  setTimeout(() => botSays(g.turns[0].bot), 700);
+}
+
+function updateConvoScore() {
+  document.getElementById('convo-score').textContent = convoScore;
+}
+
+/* ── Bot speaks ── */
+function botSays(text) {
+  const win    = document.getElementById('chat-window');
+  const typing = document.getElementById('chat-typing');
+  typing.style.display = 'flex';
+  win.scrollTop = win.scrollHeight;
+
+  setTimeout(() => {
+    typing.style.display = 'none';
+    addBubble(win, typing, 'bot', CONVO_GAMES[convoKey].botName + ': ' + text);
+    win.scrollTop = win.scrollHeight;
+    convoWaiting = false;
+    document.getElementById('chat-input').focus();
+  }, 1100);
+}
+
+function addBubble(win, before, type, text) {
+  const b = document.createElement('div');
+  b.className = 'chat-bubble ' + (type === 'bot' ? 'bubble-bot' : type === 'user' ? 'bubble-user' : 'bubble-system');
+  b.textContent = text;
+  win.insertBefore(b, before);
+}
+
+/* ── Send user message ── */
+function sendChat() {
+  if (convoWaiting) return;
+  const inp  = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text) { inp.focus(); return; }
+
+  inp.value = '';
+  hideSuggestions();
+  convoWaiting = true;
+
+  const win    = document.getElementById('chat-window');
+  const typing = document.getElementById('chat-typing');
+
+  /* user bubble */
+  addBubble(win, typing, 'user', 'Tu: ' + text);
+  win.scrollTop = win.scrollHeight;
+
+  /* evaluate loosely — any keyword match = correct */
+  const turn     = CONVO_GAMES[convoKey].turns[convoTurn];
+  const userNorm = text.toLowerCase();
+  const ok       = turn.accepted.some(a => userNorm.includes(a));
+  if (ok) convoScore += 10;
+  updateConvoScore();
+
+  setTimeout(() => {
+    /* subtle feedback */
+    const fb = document.createElement('div');
+    fb.className = 'chat-bubble bubble-system';
+    if (ok) {
+      fb.textContent = '✓ Good!';
+      fb.style.cssText = 'background:rgba(0,229,160,.1);color:var(--green);border:1px solid rgba(0,229,160,.2);align-self:center;font-size:.75rem;padding:.3rem .75rem;';
+    } else {
+      fb.textContent = '💡 Try one of the suggested phrases!';
+      fb.style.cssText = 'background:rgba(255,78,106,.08);color:var(--red);border:1px solid rgba(255,78,106,.15);align-self:center;font-size:.75rem;padding:.3rem .75rem;';
+    }
+    win.insertBefore(fb, typing);
+    win.scrollTop = win.scrollHeight;
+
+    convoTurn++;
+    const g = CONVO_GAMES[convoKey];
+    if (convoTurn >= g.turns.length) {
+      setTimeout(showConvoResults, 900);
+    } else {
+      setTimeout(() => botSays(g.turns[convoTurn].bot), 700);
+    }
+  }, 500);
+}
+
+/* ── Suggestions toggle ── */
+function toggleConvoHints() {
+  convoHintsOpen = !convoHintsOpen;
+  const btn = document.getElementById('convo-hint-btn');
+  const box = document.getElementById('chat-suggestions');
+  if (convoHintsOpen) {
+    btn.classList.add('active');
+    btn.textContent = '💡 Nascondi frasi';
+    renderSuggestions();
+    box.style.display = 'flex';
+  } else {
+    hideSuggestions();
+  }
+}
+
+function hideSuggestions() {
+  convoHintsOpen = false;
+  const btn = document.getElementById('convo-hint-btn');
+  const box = document.getElementById('chat-suggestions');
+  if (btn) { btn.classList.remove('active'); btn.textContent = '💡 Frasi utili'; }
+  if (box) box.style.display = 'none';
+}
+
+function renderSuggestions() {
+  const turn = CONVO_GAMES[convoKey]?.turns[convoTurn];
+  const box  = document.getElementById('chat-suggestions');
+  box.innerHTML = '';
+  if (!turn) return;
+  turn.hints.forEach(h => {
+    const b = document.createElement('button');
+    b.className = 'chat-suggestion';
+    b.textContent = h;
+    b.onclick = () => {
+      document.getElementById('chat-input').value = h;
+      document.getElementById('chat-input').focus();
+    };
+    box.appendChild(b);
+  });
+}
+
+/* ── Results ── */
+function showConvoResults() {
+  const g   = CONVO_GAMES[convoKey];
+  const max = g.turns.length * 10;
+  const pct = convoScore / max;
+  document.getElementById('convo-final-score').textContent = `${convoScore}/${max}`;
+  let stars = '', msg = '';
+  if (pct === 1)       { stars='⭐⭐⭐'; msg='Perfetto! Conversazione completata al 100%!'; }
+  else if (pct >= 0.6) { stars='⭐⭐';  msg='Ottimo! Ancora qualche risposta da migliorare.'; }
+  else if (pct >= 0.4) { stars='⭐';   msg='Buon tentativo! Usa le frasi suggerite e riprova.'; }
+  else                  { stars='';    msg='Riprova — guarda le frasi consigliate con 💡!'; }
+  document.getElementById('convo-final-stars').textContent = stars;
+  document.getElementById('convo-final-msg').textContent   = msg;
+  goTo('screen-convo-results');
+}
+</script>
+</body>
+</html>
